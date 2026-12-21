@@ -7,417 +7,491 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --bg: #070709;
-      --surface: #12101a;
-      --surface-2: #1b1629;
-      --ink: #f5f3ff;
-      --muted: #b4a9cc;
-      --accent: #8b5cf6;
-      --accent-2: #c084fc;
-      --border: rgba(168, 85, 247, 0.32);
+      --bg: #07070b;
+      --card: #12101d;
+      --card-2: #191529;
+      --ink: #f6f4ff;
+      --muted: #a69bc4;
+      --purple: #7c3aed;
+      --purple-bright: #9333ea;
+      --neon: #d8b4fe;
+      --line: rgba(148, 124, 214, 0.22);
+      --line-strong: rgba(168, 85, 247, 0.48);
     }
     * { box-sizing: border-box; }
-    body {
+    html, body {
       margin: 0;
-      background: var(--bg);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(124, 58, 237, 0.26), transparent 46%),
+        var(--bg);
       color: var(--ink);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 78px;
+      padding-bottom: 84px;
     }
 
-    /* SPLASH AChante+58 */
+    /* SPLASH VIP */
     #splash {
-      position: fixed;
-      inset: 0;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 20px 78px;
-      background:
-        radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.25), transparent 58%),
-        #070709;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
+      position: fixed; inset: 0; z-index: 9999;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 28px 20px 76px;
+      background: radial-gradient(circle at 50% 42%, rgba(124, 58, 237, 0.28), transparent 58%), #07070b;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-    #splash.done {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .splash-stage {
-      width: min(540px, 94vw);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
-    }
+    #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .splash-stage { width: min(520px, 92vw); display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .splash-logo-wrap {
-      width: 100%;
-      border-radius: 18px;
-      overflow: hidden;
+      width: 100%; border-radius: 18px; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
       -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 72%, transparent 100%);
       mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 72%, transparent 100%);
-      filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.45));
+      filter: drop-shadow(0 0 22px rgba(168, 85, 247, 0.45));
     }
     .splash-logo-wrap img {
-      display: block;
-      width: 100%;
-      height: auto;
-      object-fit: contain;
-      clip-path: inset(0 0 28% 0);
-      margin-bottom: -14%;
+      display: block; width: 100%; height: auto; object-fit: contain;
+      clip-path: inset(0 0 28% 0); margin-bottom: -14%;
     }
-    /* Rayita luminosa donde se escribe el texto */
-    .splash-line-bar {
-      width: min(320px, 76vw);
-      height: 2px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.9), transparent);
-      box-shadow: 0 0 12px rgba(168, 85, 247, 0.75);
-      transform: scaleX(0.35);
-      transition: transform 0.45s ease;
+    .splash-logo-static {
+      font-size: clamp(34px, 9vw, 52px); font-weight: 900; letter-spacing: 0.04em;
+      background: linear-gradient(180deg, #fff 0%, #e9d5ff 55%, #a855f7 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
     }
-    .splash-line-bar.expand { transform: scaleX(1); }
-    .splash-typing-line {
-      min-height: 28px;
-      font-size: clamp(15px, 4vw, 20px);
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      color: #f5f3ff;
-      text-align: center;
+    .splash-bar {
+      width: min(320px, 76vw); height: 2px; border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #c084fc, transparent);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.8);
+      transform: scaleX(0.3); transition: transform 0.45s ease;
     }
-    .splash-dots {
-      display: inline-flex;
-      gap: 2px;
-      opacity: 0;
-      transition: opacity 0.2s ease;
-    }
+    .splash-bar.expand { transform: scaleX(1); }
+    .splash-text { min-height: 28px; font-size: clamp(15px, 4vw, 20px); font-weight: 600; text-align: center; }
+    .splash-dots { display: inline-flex; gap: 2px; opacity: 0; }
     .splash-dots.active { opacity: 1; }
-    .splash-dots span { opacity: 0.15; transform: translateY(0); }
-    .splash-dots.blink-cycle span {
-      animation: dotBlink123 0.9s ease-in-out 2 forwards;
-    }
-    .splash-dots.blink-cycle span:nth-child(2) { animation-delay: 0.18s; }
-    .splash-dots.blink-cycle span:nth-child(3) { animation-delay: 0.36s; }
-    @keyframes dotBlink123 {
-      0%, 100% { opacity: 0.18; transform: translateY(0); text-shadow: none; }
-      45% {
-        opacity: 1;
-        transform: translateY(-3px);
-        color: #e879f9;
-        text-shadow: 0 0 10px rgba(232, 121, 249, 0.9);
-      }
+    .splash-dots span { opacity: 0.18; }
+    .splash-dots.blink span { animation: blink123 0.9s ease-in-out 2 forwards; }
+    .splash-dots.blink span:nth-child(2) { animation-delay: 0.18s; }
+    .splash-dots.blink span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes blink123 {
+      0%, 100% { opacity: 0.18; transform: translateY(0); }
+      45% { opacity: 1; transform: translateY(-3px); color: #e879f9; text-shadow: 0 0 10px rgba(232,121,249,0.9); }
     }
     .splash-legal {
-      position: fixed;
-      left: 16px;
-      right: 16px;
-      bottom: max(18px, env(safe-area-inset-bottom));
-      text-align: center;
-      font-size: 12px;
-      line-height: 1.45;
-      color: #b4a9cc;
+      position: fixed; left: 16px; right: 16px; bottom: max(18px, env(safe-area-inset-bottom));
+      text-align: center; font-size: 12px; color: var(--muted);
     }
 
+    /* TOPBAR */
     header {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between;
       padding: 12px 16px;
-      background: rgba(7, 7, 9, 0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
+      background: rgba(7, 7, 11, 0.88); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line);
     }
-    .logo { font-weight: 900; letter-spacing: 0.04em; color: var(--accent-2); }
-    .icon-btn {
-      background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
-      border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 600;
+    .hdr-logo { height: 34px; width: auto; object-fit: contain; clip-path: inset(0 0 28% 0); }
+    .hdr-fallback { font-weight: 900; letter-spacing: 0.04em; color: var(--neon); font-size: 16px; }
+    .hdr-actions { display: flex; gap: 8px; align-items: center; }
+    .circle-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      background: rgba(25, 21, 41, 0.9); border: 1px solid var(--line);
+      color: var(--ink); display: grid; place-items: center; cursor: pointer; font-size: 16px;
     }
+    .circle-btn.active { border-color: var(--neon); background: rgba(124, 58, 237, 0.25); }
 
-    /* Drawer Menú +58 */
-    #drawer {
-      position: fixed; inset: 0; z-index: 80; display: none;
-      background: rgba(7, 7, 9, 0.72);
-    }
-    #drawer.open { display: flex; justify-content: flex-end; }
-    .drawer-panel {
-      width: min(360px, 92vw); height: 100%; overflow-y: auto;
-      background: #140c24; border-left: 1px solid var(--border); padding: 18px;
-      display: flex; flex-direction: column; gap: 8px;
-    }
-    .menu-item {
-      text-align: left; background: transparent; border: 0; color: var(--ink);
-      padding: 11px 10px; border-radius: 10px; font-size: 15px; cursor: pointer;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-    }
-    .menu-item:hover { background: rgba(139, 92, 246, 0.18); }
-
-    main { max-width: 980px; margin: 0 auto; padding: 16px; }
+    main { max-width: 960px; margin: 0 auto; padding: 14px 16px 24px; }
     .view { display: none; }
     .view.active { display: block; }
-    .hero {
-      position: relative; overflow: hidden;
-      border-radius: 20px; padding: 24px; min-height: 250px;
-      border: 1px solid var(--border);
-      background: linear-gradient(160deg, rgba(88,28,135,0.65), rgba(7,7,9,0.95));
-      display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
+
+    /* HERO */
+    .hero-box {
+      position: relative; border-radius: 22px; overflow: hidden;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(88,28,135,0.45), rgba(10,9,16,0.96));
     }
-    .hero img.bg {
-      position: absolute; inset: 0; width: 100%; height: 100%;
-      object-fit: cover; opacity: 0.35; z-index: 0;
+    .hero-track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; }
+    .hero-track::-webkit-scrollbar { display: none; }
+    .hero-slide {
+      position: relative; min-width: 100%; min-height: 310px; scroll-snap-align: start;
+      padding: 24px 20px 56px; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
     }
-    .hero > * { position: relative; z-index: 1; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+    .hero-slide img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.45; }
+    .hero-slide::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(7,7,11,0.12), rgba(7,7,11,0.92) 86%); }
+    .hero-slide > * { position: relative; z-index: 2; }
+    .tag-pill {
+      display: inline-flex; width: fit-content; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+      background: rgba(124, 58, 237, 0.25); border: 1px solid var(--line-strong); color: #f3e8ff;
+    }
+    .hero-title { margin: 0; font-size: clamp(32px, 8vw, 48px); font-weight: 950; line-height: 0.98; letter-spacing: -0.02em; text-transform: uppercase; }
+    .hero-nav { position: absolute; left: 20px; right: 20px; bottom: 16px; z-index: 5; display: flex; align-items: center; justify-content: space-between; }
+    .hero-dots { display: flex; gap: 6px; align-items: center; }
+    .hero-dots button { height: 6px; width: 6px; border-radius: 999px; border: 0; padding: 0; background: rgba(255,255,255,0.35); cursor: pointer; }
+    .hero-dots button.active { width: 22px; background: var(--purple-bright); }
+    .hero-arrows { display: flex; gap: 8px; }
+
+    /* BOTONES */
+    .btn-purple {
+      background: var(--purple); color: #fff; border: 0; border-radius: 12px;
+      padding: 12px 18px; font-weight: 700; font-size: 14px; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+    }
+    .btn-purple:hover { background: var(--purple-bright); }
+    .btn-ghost {
+      background: var(--card); color: var(--ink); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 16px; font-weight: 700; font-size: 14px; cursor: pointer;
+    }
+
+    /* SECCIONES */
+    .sec-head { display: flex; align-items: center; justify-content: space-between; margin: 22px 0 12px; }
+    .sec-head h2, .sec-head h3 { margin: 0; font-size: 18px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+    .link-btn { background: none; border: 0; color: var(--neon); font-weight: 700; font-size: 13px; cursor: pointer; }
+
+    .top5-scroll { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(195px, 46%); gap: 12px; overflow-x: auto; scrollbar-width: none; }
+    .top5-scroll::-webkit-scrollbar { display: none; }
+    .poster-card {
+      position: relative; border-radius: 18px; overflow: hidden; min-height: 225px;
+      border: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; justify-content: flex-end;
+      padding: 14px; cursor: pointer;
+    }
+    .poster-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.72; }
+    .poster-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 35%, rgba(7,7,11,0.92)); }
+    .poster-card > * { position: relative; z-index: 2; }
+    .poster-num {
+      position: absolute; top: 8px; left: 12px; z-index: 3;
+      font-size: 48px; font-weight: 950; line-height: 1; color: #fff;
+      text-shadow: 0 4px 18px rgba(0,0,0,0.85);
+    }
+    .fav-btn {
+      position: absolute; top: 10px; right: 10px; z-index: 4;
+      width: 34px; height: 34px; border-radius: 999px;
+      background: rgba(7,7,11,0.65); border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; cursor: pointer; display: grid; place-items: center;
+    }
+    .fav-btn.active { color: #f472b6; border-color: #f472b6; }
+
+    .promo-banner {
+      margin-top: 16px; border-radius: 20px; padding: 18px;
+      border: 1px solid var(--line-strong);
+      background: linear-gradient(135deg, rgba(88,28,135,0.55), rgba(18,16,29,0.96));
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+
+    /* FILTROS */
+    .filter-panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+      display: grid; gap: 10px; margin-bottom: 14px;
+    }
+    .filter-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    input, select, textarea {
+      width: 100%; background: #0c0a14; color: var(--ink); border: 1px solid var(--line);
+      border-radius: 12px; padding: 11px 12px; font-family: inherit; font-size: 14px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px; }
+    .pana-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 14px;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .pana-photo { width: 100%; height: 170px; border-radius: 12px; object-fit: cover; background: var(--card-2); }
+    .pana-role { font-size: 11px; font-weight: 800; letter-spacing: 0.06em; color: var(--neon); text-transform: uppercase; }
+
+    /* DRAWER */
+    #drawer { position: fixed; inset: 0; z-index: 80; display: none; background: rgba(4,4,8,0.72); backdrop-filter: blur(5px); }
+    #drawer.open { display: flex; justify-content: flex-end; }
+    .drawer-box {
+      width: min(350px, 90vw); height: 100%; overflow-y: auto;
+      background: #120e21; border-left: 1px solid var(--line); padding: 18px;
       display: flex; flex-direction: column; gap: 6px;
     }
-    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; }
-    .btn-primary {
-      background: linear-gradient(135deg, #7c3aed, var(--accent)); color: #fff; border: 0;
-      border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer;
+    .drawer-link {
+      text-align: left; background: none; border: 0; color: var(--ink);
+      padding: 13px 10px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer;
     }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    input, select, textarea {
-      background: var(--bg); color: var(--ink); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 12px; font-family: inherit;
+    .drawer-link:hover { background: rgba(124,58,237,0.2); }
+
+    /* FOOTER */
+    .site-footer {
+      margin-top: 34px; padding-top: 22px; border-top: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 10px; font-size: 13px; color: var(--muted);
     }
+
+    /* BOTTOM NAV */
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
       display: grid; grid-template-columns: repeat(5, 1fr);
-      background: #0d0b14; border-top: 1px solid var(--border); padding: 6px 4px;
+      background: rgba(9, 8, 15, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--line); padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
     }
     .bottom-nav button {
-      background: transparent; border: 0; color: var(--muted); font-size: 12px; padding: 6px 2px; cursor: pointer;
+      background: none; border: 0; color: var(--muted); font-size: 11px; font-weight: 600;
+      padding: 6px 2px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px;
     }
-    .bottom-nav button.active { color: var(--accent-2); font-weight: 700; }
+    .bottom-nav button.active { color: #fff; font-weight: 800; background: rgba(124,58,237,0.22); }
+
     dialog {
-      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
-      border-radius: 18px; width: min(520px, 94vw); padding: 18px;
+      background: var(--card); color: var(--ink); border: 1px solid var(--line-strong);
+      border-radius: 22px; width: min(520px, 94vw); padding: 20px;
     }
-    dialog::backdrop { background: rgba(0,0,0,0.72); }
-    .muted { color: var(--muted); font-size: 13px; }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    dialog::backdrop { background: rgba(0,0,0,0.78); backdrop-filter: blur(4px); }
+    .modal-img { width: 100%; height: 210px; object-fit: cover; border-radius: 14px; margin-bottom: 12px; }
+    .code-box {
+      background: #0b0913; border: 1px solid var(--line-strong); border-radius: 14px;
+      padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 12px 0;
+    }
   </style>
 </head>
 <body>
+  <!-- SPLASH -->
   <div id="splash" role="status" aria-live="polite">
     <div class="splash-stage">
       <div class="splash-logo-wrap">
-        <img
-          id="splash-logo-img"
-          src="https://dpxwzvbajwyudntplfjw.supabase.co/storage/v1/object/public/media/branding/achante58-logo.jpg"
-          alt="Achante +58"
-        />
+        <img src="https://dpxwzvbajwyudntplfjw.supabase.co/storage/v1/object/public/media/branding/achante58-logo.jpg" alt="Achante +58" onerror="this.style.display='none';document.getElementById('splash-static').style.display='block';" />
+        <div id="splash-static" class="splash-logo-static" style="display:none;">Achante +58</div>
       </div>
-      <div id="splash-bar" class="splash-line-bar" aria-hidden="true"></div>
-      <div class="splash-typing-line">
-        <span id="splash-typed-text"></span><span id="splash-dots" class="splash-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
-      </div>
+      <div id="splash-bar" class="splash-bar"></div>
+      <div class="splash-text"><span id="splash-typed"></span><span id="splash-dots" class="splash-dots"><span>.</span><span>.</span><span>.</span></span></div>
     </div>
-    <footer class="splash-legal">
-      Derechos reservados. Hecho en Venezuela para Venezuela. 2026-2027.
-    </footer>
+    <footer class="splash-legal">Derechos reservados. Hecho en Venezuela para Venezuela. 2026-2027.</footer>
   </div>
 
+  <!-- HEADER -->
   <header>
-    <div class="logo" id="brand-logo">Achante +58</div>
-    <div class="row">
-      <button class="icon-btn" onclick="openRoute('perfil')">Perfil</button>
-      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
+    <div style="display:flex;align-items:center;gap:8px;cursor:pointer;" onclick="nav('inicio')">
+      <img class="hdr-logo" src="https://dpxwzvbajwyudntplfjw.supabase.co/storage/v1/object/public/media/branding/achante58-logo.jpg" alt="Achante +58" onerror="this.style.display='none';document.getElementById('hdr-fb').style.display='inline';" />
+      <span id="hdr-fb" class="hdr-fallback" style="display:none;">Achante +58</span>
+    </div>
+    <div class="hdr-actions">
+      <button class="circle-btn" id="btn-fav-top" onclick="nav('favoritos')" title="Favoritos">♡</button>
+      <button class="circle-btn" onclick="openAuthModal()" title="Perfil">👤</button>
+      <button class="circle-btn" onclick="toggleDrawer(true)" title="Menú">☰</button>
     </div>
   </header>
 
+  <!-- DRAWER -->
   <div id="drawer" onclick="if(event.target===this) toggleDrawer(false)">
-    <nav class="drawer-panel">
-      <div class="row" style="justify-content:space-between;">
-        <strong>Menú +58</strong>
-        <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
+    <nav class="drawer-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="font-size:18px;">Menú</strong>
+        <button class="circle-btn" onclick="toggleDrawer(false)">✕</button>
       </div>
-      <button class="menu-item" onclick="nav('inicio')">🏠 Inicio</button>
-      <button class="menu-item" onclick="nav('eventos')">🎟️ Eventos</button>
-      <button class="menu-item" onclick="nav('panas')">🔥 Los Panas del Achante</button>
-      <button class="menu-item" onclick="nav('publicidad')">🏆 Publicidad</button>
-      <button class="menu-item" onclick="nav('novedades')">📸 Novedades</button>
-      <button class="menu-item" onclick="nav('ticketeras')">🎫 Ticketeras Oficiales</button>
-      <button class="menu-item" onclick="nav('auth')">👤 Iniciar sesión / Registrarme</button>
-      <button class="menu-item" onclick="nav('perfil')">🪪 Mi Perfil</button>
-      <button class="menu-item" onclick="nav('quienes')">ℹ️ Quiénes Somos</button>
-      <button class="menu-item" onclick="nav('promo')">📢 Quiero Promocionarme</button>
-      <button class="menu-item" onclick="nav('faq')">❓ Preguntas Frecuentes</button>
-      <button class="menu-item" onclick="nav('contacto')">📞 Contacto</button>
-      <button class="menu-item" onclick="nav('legal')">📜 Términos y Privacidad</button>
-      <button class="btn-primary" style="margin-top:8px;" onclick="nav('admin')">🔒 Iniciar sesión como Administrador</button>
+      <button class="drawer-link" onclick="nav('inicio')">Inicio</button>
+      <button class="drawer-link" onclick="nav('eventos')">Eventos</button>
+      <button class="drawer-link" onclick="nav('top5')">Top 5</button>
+      <button class="drawer-link" onclick="nav('panas')">Los panas</button>
+      <button class="drawer-link" onclick="nav('ticketeras')">Ticketeras oficiales</button>
+      <button class="drawer-link" onclick="nav('favoritos')">Mis favoritos</button>
+      <button class="drawer-link" onclick="openPromoModal()">Quiero promocionarme</button>
+      <button class="drawer-link" onclick="openIgModal()">Instagram</button>
+      <button class="drawer-link" onclick="nav('admin')">⚙ Administración</button>
     </nav>
   </div>
 
   <main>
+    <!-- INICIO -->
     <section id="view-inicio" class="view active">
-      <div class="hero">
-        <img id="hero-img" class="bg" src="" alt="" style="display:none;" />
-        <span class="muted" id="hero-tag">VENEZUELA 2027 · OFICIAL</span>
-        <h1 id="hero-title" style="margin:0;">Achante +58 VIP</h1>
-        <p id="hero-desc" class="muted" style="margin:0;">14 conciertos, 5 ticketeras oficiales, códigos únicos por cédula y los 11 panas.</p>
-        <div class="row">
-          <button class="btn-primary" onclick="nav('eventos')">Ver conciertos</button>
-          <button class="icon-btn" onclick="nav('promo')">Quiero promocionarme</button>
+      <div class="hero-box">
+        <div id="hero-track" class="hero-track"></div>
+        <div class="hero-nav">
+          <div id="hero-dots" class="hero-dots"></div>
+          <div class="hero-arrows">
+            <button class="circle-btn" onclick="slideHero(-1)">‹</button>
+            <button class="circle-btn" onclick="slideHero(1)">›</button>
+          </div>
         </div>
       </div>
-      <h3>Top 5 de la semana</h3>
-      <div id="top5-grid" class="grid"></div>
+
+      <div class="sec-head">
+        <h3>🔥 Top 5 de la semana</h3>
+        <button class="link-btn" onclick="nav('eventos')">Ver eventos</button>
+      </div>
+      <div id="top5-scroll" class="top5-scroll"></div>
+
+      <div class="promo-banner">
+        <div>
+          <div class="pana-role">Publicidad · Achante +58</div>
+          <strong style="font-size:17px;">Tu marca en primera fila</strong>
+          <div style="font-size:13px;color:var(--muted);">Activa una campaña con los 11 panas del Achante.</div>
+        </div>
+        <button class="btn-purple" onclick="openPromoModal()">Quiero promocionarme →</button>
+      </div>
+
+      <div class="sec-head"><h3>🎟️ Próximos eventos (14)</h3></div>
+      <div class="filter-panel">
+        <input id="f-q" placeholder="Buscar evento, artista o lugar" oninput="renderEvents()" />
+        <div class="filter-row">
+          <select id="f-city" onchange="renderEvents()">
+            <option value="">Todas las ciudades</option>
+            <option>Caracas</option>
+            <option>Valencia</option>
+          </select>
+          <select id="f-cat" onchange="renderEvents()">
+            <option value="">Categorías</option>
+            <option>Pop</option><option>Urbano</option><option>Tropical</option><option>Rock</option>
+          </select>
+          <select id="f-month" onchange="renderEvents()">
+            <option value="">Mes</option>
+            <option value="2027-01">2027-01</option><option value="2027-02">2027-02</option>
+            <option value="2027-03">2027-03</option><option value="2027-04">2027-04</option>
+            <option value="2027-05">2027-05</option><option value="2027-06">2027-06</option>
+            <option value="2027-10">2027-10</option><option value="2027-11">2027-11</option>
+          </select>
+        </div>
+      </div>
+      <div id="home-events-grid" class="grid-2"></div>
     </section>
 
     <section id="view-eventos" class="view">
-      <h2>Eventos Venezuela 2027 (14)</h2>
-      <div class="row">
-        <input id="q-search" placeholder="Buscar artista o ciudad..." oninput="renderEvents()" />
-        <select id="q-city" onchange="renderEvents()">
-          <option value="">Todas las ciudades</option>
-          <option>Caracas</option>
-          <option>Valencia</option>
-        </select>
-      </div>
-      <div id="events-grid" class="grid"></div>
+      <div class="sec-head"><h2>🎟️ Eventos Venezuela 2027</h2></div>
+      <div id="all-events-grid" class="grid-2"></div>
+    </section>
+
+    <section id="view-top5" class="view">
+      <div class="sec-head"><h2>🔥 Top 5 de la semana</h2></div>
+      <div id="top5-grid" class="grid-2"></div>
     </section>
 
     <section id="view-panas" class="view">
-      <h2>Los Panas del Achante (11)</h2>
-      <div id="panas-grid" class="grid"></div>
+      <div class="sec-head"><h2>🔥 Los panas del Achante (11)</h2></div>
+      <div id="panas-grid" class="grid-2"></div>
+      <div style="margin-top:16px;text-align:center;">
+        <button class="btn-purple" style="width:100%;justify-content:center;" onclick="openPromoModal('Equipo completo (11 panas)')">Contratar al equipo completo →</button>
+      </div>
     </section>
 
     <section id="view-ticketeras" class="view">
-      <h2>Ticketeras Oficiales (5)</h2>
-      <div id="ticketeras-grid" class="grid"></div>
+      <div class="sec-head"><h2>🎫 Ticketeras oficiales (5)</h2></div>
+      <div id="ticketeras-grid" class="grid-2"></div>
     </section>
 
-    <section id="view-promo" class="view">
-      <h2>Contratar / Quiero Promocionarme</h2>
-      <form class="card" onsubmit="submitHire(event)">
-        <div class="field"><label>Nombre</label><input required id="h-name" /></div>
-        <div class="field"><label>Apellido</label><input required id="h-lastname" /></div>
-        <div class="field"><label>Cédula</label><input required id="h-cedula" placeholder="V-12345678" /></div>
-        <div class="field"><label>Teléfono</label><input required id="h-phone" /></div>
-        <div class="field"><label>Dirección</label><input required id="h-address" /></div>
-        <div class="field"><label>A quién deseas contratar</label><select id="h-target"></select></div>
-        <div class="field"><label>Objetivo / Campaña</label><textarea required id="h-campaign"></textarea></div>
-        <div class="field"><label>Presupuesto (USD)</label><input required id="h-budget" type="number" min="50" /></div>
-        <button class="btn-primary" type="submit">Enviar solicitud</button>
-        <p class="muted" id="h-status"></p>
-      </form>
+    <section id="view-favoritos" class="view">
+      <div class="sec-head"><h2>♡ Mis favoritos</h2></div>
+      <div id="fav-grid" class="grid-2"></div>
     </section>
-
-    <section id="view-auth" class="view">
-      <h2>Registro y confirmación por correo (anclado a cédula)</h2>
-      <div class="card">
-        <div class="field"><label>Cédula (1 código VIP único por cédula)</label><input id="auth-cedula" placeholder="V-12345678" /></div>
-        <div class="field"><label>Correo electrónico</label><input id="auth-email" type="email" /></div>
-        <button class="btn-primary" onclick="sendOtp()">Enviar código al correo</button>
-        <div class="field" style="margin-top:12px;"><label>Código recibido en el correo</label><input id="auth-code" placeholder="123456" /></div>
-        <button class="icon-btn" onclick="verifyOtp()">Confirmar y generar mi código VIP</button>
-        <p class="muted" id="auth-msg"></p>
-      </div>
-    </section>
-
-    <section id="view-perfil" class="view">
-      <h2>Mi Perfil</h2>
-      <div class="card" id="perfil-box">Inicia sesión para ver tu cédula y tu código VIP intransferible.</div>
-    </section>
-
-    <section id="view-publicidad" class="view"><h2>Publicidad</h2><div class="card">Paquetes de visibilidad, Top 5 y activaciones con los 11 panas.</div></section>
-    <section id="view-novedades" class="view"><h2>Novedades</h2><div class="card">Actualizaciones de giras, anuncios y cobertura VIP.</div></section>
-    <section id="view-quienes" class="view"><h2>Quiénes Somos</h2><div class="card" id="about-text">Comunidad y directorio VIP de eventos en Venezuela.</div></section>
-    <section id="view-faq" class="view"><h2>Preguntas Frecuentes</h2><div class="card">Cada código de descuento va vinculado a tu cédula y no puede cederse ni reutilizarse.</div></section>
-    <section id="view-contacto" class="view"><h2>Contacto</h2><div class="card">Soporte oficial Achante+58.</div></section>
-    <section id="view-legal" class="view"><h2>Términos y Privacidad</h2><div class="card">Derechos reservados. Hecho en Venezuela para Venezuela. 2026-2027.</div></section>
 
     <section id="view-admin" class="view">
-      <h2>Panel de Administrador (Supabase)</h2>
-      <div class="card" id="admin-gate">
-        <p class="muted">Acceso exclusivo para <code>zzmanuelpp@gmail.com</code> y <code>achante58vip@gmail.com</code>.</p>
-        <div class="field"><label>Correo</label><input id="adm-email" type="email" placeholder="zzmanuelpp@gmail.com" /></div>
-        <div class="field"><label>Contraseña</label><input id="adm-pass" type="password" /></div>
-        <button class="btn-primary" onclick="adminLogin()">Entrar como Administrador</button>
+      <div class="sec-head"><h2>⚙ Administración (Supabase)</h2></div>
+      <div class="pana-card" id="adm-login-box">
+        <div style="font-size:13px;color:var(--muted);">Solo para <code>zzmanuelpp@gmail.com</code> y <code>achante58vip@gmail.com</code>.</div>
+        <input id="adm-email" type="email" placeholder="zzmanuelpp@gmail.com" />
+        <input id="adm-pass" type="password" placeholder="Contraseña" />
+        <button class="btn-purple" onclick="adminLogin()">Entrar</button>
       </div>
-      <form class="card" id="admin-cms" style="display:none;" onsubmit="saveCms(event)">
-        <div class="row" style="justify-content:space-between;">
-          <strong id="adm-active-user" class="muted"></strong>
-          <button type="button" class="icon-btn" onclick="adminLogout()">Cerrar sesión</button>
+      <form class="pana-card" id="adm-panel" style="display:none;" onsubmit="saveCms(event)">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong id="adm-user" style="font-size:13px;color:var(--neon);"></strong>
+          <button type="button" class="btn-ghost" onclick="adminLogout()">Salir</button>
         </div>
-        <div class="field"><label>Sección</label>
-          <select id="cms-section">
-            <option value="hero_carousel">Portada / Carrusel</option>
-            <option value="top5">Top 5 empresas/paquetes</option>
-            <option value="event_card">Evento</option>
-            <option value="pana_card">Pana del Achante (11)</option>
-            <option value="ticketera">Ticketera oficial (5)</option>
-            <option value="site_config">Colores / Logo / Textos de página</option>
-          </select>
-        </div>
-        <div class="field"><label>Slot Key único</label><input id="cms-slot" required placeholder="ticketera_1 / ev_shakira_2027 / pana_1" /></div>
-        <div class="field"><label>Título / Nombre</label><input id="cms-title" required /></div>
-        <div class="field"><label>Subtítulo / Fecha / Seguidores / Color hex</label><input id="cms-sub" placeholder="ej: 250 mil seguidores o #8b5cf6" /></div>
-        <div class="field"><label>URL destino (Ticketera / Instagram)</label><input id="cms-url" placeholder="https://..." /></div>
-        <div class="field"><label>Imagen o logo (bucket media)</label><input id="cms-file" type="file" accept="image/*" /></div>
-        <button class="btn-primary" type="submit">Guardar en Supabase</button>
-        <p class="muted" id="cms-status"></p>
+        <select id="cms-section">
+          <option value="hero_carousel">Portada / Carrusel</option>
+          <option value="top5">Top 5</option>
+          <option value="event_card">Evento</option>
+          <option value="pana_card">Pana (11)</option>
+          <option value="ticketera">Ticketera (5)</option>
+        </select>
+        <input id="cms-slot" required placeholder="slot_key (ej: ticketera_1)" />
+        <input id="cms-title" required placeholder="Título" />
+        <input id="cms-sub" placeholder="Subtítulo / Fecha / Seguidores" />
+        <input id="cms-url" placeholder="URL ticketera o Instagram" />
+        <input id="cms-file" type="file" accept="image/*" />
+        <button class="btn-purple" type="submit">Guardar en Supabase</button>
+        <div id="cms-status" style="font-size:13px;color:var(--muted);"></div>
       </form>
     </section>
+
+    <footer class="site-footer">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;">
+        <button class="link-btn" onclick="openPromoModal()">Quiero promocionarme</button>
+        <button class="link-btn" onclick="openIgModal()">Instagram</button>
+        <button class="link-btn" onclick="nav('admin')">⚙ Administración</button>
+      </div>
+      <div>Derechos reservados. Hecho en Venezuela para Venezuela. 2026-2027.</div>
+    </footer>
   </main>
 
-  <dialog id="ticket-modal">
-    <h3 id="tm-title"></h3>
-    <p class="muted" id="tm-meta"></p>
-    <div class="card" style="margin:10px 0;">
-      <div class="muted">Tu código VIP (anclado a tu cédula)</div>
-      <div class="row" style="margin-top:6px;">
-        <strong id="tm-code"></strong>
-        <button class="icon-btn" onclick="copyTicketCode()">Copiar código</button>
+  <!-- MODAL ENTRADA + CÓDIGO VIP -->
+  <dialog id="event-modal">
+    <img id="em-img" class="modal-img" src="" alt="" style="display:none;" />
+    <div id="em-cat" class="tag-pill"></div>
+    <h3 id="em-title" style="margin:8px 0 4px;"></h3>
+    <div id="em-meta" style="font-size:13px;color:var(--muted);"></div>
+    <div class="code-box">
+      <div>
+        <div style="font-size:11px;color:var(--muted);">CÓDIGO VIP POR CÉDULA</div>
+        <strong id="em-code"></strong>
       </div>
+      <button class="btn-ghost" onclick="copyCode()">Copiar</button>
     </div>
-    <div class="row">
-      <a id="tm-link" class="btn-primary" target="_blank" rel="noopener" style="text-decoration:none;">Ir a la ticketera oficial</a>
-      <button class="icon-btn" onclick="document.getElementById('ticket-modal').close()">Cerrar</button>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <a id="em-link" class="btn-purple" target="_blank" rel="noopener">Ir a la ticketera oficial →</a>
+      <button class="btn-ghost" onclick="document.getElementById('event-modal').close()">Cerrar</button>
     </div>
   </dialog>
 
+  <!-- MODAL CONTRATAR -->
+  <dialog id="promo-modal">
+    <h3 style="margin-top:0;">Quiero promocionarme</h3>
+    <form onsubmit="submitPromo(event)" style="display:grid;gap:10px;">
+      <select id="pm-target"></select>
+      <input required id="pm-name" placeholder="Nombre y apellido" />
+      <input required id="pm-cedula" placeholder="Cédula (V-12345678)" />
+      <input required id="pm-phone" placeholder="Teléfono / WhatsApp" />
+      <input required id="pm-address" placeholder="Dirección" />
+      <textarea required id="pm-idea" placeholder="Campaña o idea"></textarea>
+      <input required id="pm-budget" type="number" min="50" placeholder="Presupuesto (USD)" />
+      <div style="display:flex;gap:8px;">
+        <button class="btn-purple" type="submit">Enviar solicitud</button>
+        <button type="button" class="btn-ghost" onclick="document.getElementById('promo-modal').close()">Cerrar</button>
+      </div>
+      <div id="pm-status" style="font-size:13px;color:var(--neon);"></div>
+    </form>
+  </dialog>
+
+  <!-- MODAL OTP + CÉDULA -->
+  <dialog id="auth-modal">
+    <h3 style="margin-top:0;">Mi Perfil VIP</h3>
+    <div id="auth-logged" style="display:none;margin-bottom:10px;"></div>
+    <div style="display:grid;gap:10px;">
+      <input id="otp-cedula" placeholder="Cédula (V-12345678)" />
+      <input id="otp-email" type="email" placeholder="Correo electrónico" />
+      <button class="btn-purple" onclick="sendOtp()">Enviar código OTP al correo</button>
+      <input id="otp-code" placeholder="Código de 6 dígitos" />
+      <button class="btn-ghost" onclick="verifyOtp()">Confirmar y anclar cédula</button>
+      <button class="btn-ghost" onclick="document.getElementById('auth-modal').close()">Cerrar</button>
+      <div id="otp-msg" style="font-size:13px;color:var(--neon);"></div>
+    </div>
+  </dialog>
+
+  <!-- MODAL INSTAGRAM -->
+  <dialog id="ig-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+      <strong>Instagram</strong>
+      <button class="circle-btn" onclick="document.getElementById('ig-modal').close()">✕</button>
+    </div>
+    <div class="grid-2" id="ig-grid"></div>
+  </dialog>
+
   <nav class="bottom-nav">
-    <button class="active" data-b="inicio" onclick="nav('inicio')">Inicio</button>
-    <button data-b="eventos" onclick="nav('eventos')">Eventos</button>
-    <button data-b="publicidad" onclick="nav('publicidad')">Top 5</button>
-    <button data-b="panas" onclick="nav('panas')">Los panas</button>
-    <button data-b="ticketeras" onclick="nav('ticketeras')">Tickets</button>
+    <button class="active" data-b="inicio" onclick="nav('inicio')">🏠<span>Inicio</span></button>
+    <button data-b="eventos" onclick="nav('eventos')">🎟️<span>Eventos</span></button>
+    <button data-b="top5" onclick="nav('top5')">🔥<span>Top 5</span></button>
+    <button data-b="panas" onclick="nav('panas')">👥<span>Los panas</span></button>
+    <button data-b="ticketeras" onclick="nav('ticketeras')">🎫<span>Tickets</span></button>
   </nav>
 
   <script>
-    (function runAchanteSplash() {
+    (function runSplash() {
       const splash = document.getElementById("splash");
-      const barEl = document.getElementById("splash-bar");
-      const textEl = document.getElementById("splash-typed-text");
-      const dotsEl = document.getElementById("splash-dots");
-      if (!splash || !textEl || !dotsEl) return;
-
+      const bar = document.getElementById("splash-bar");
+      const typed = document.getElementById("splash-typed");
+      const dots = document.getElementById("splash-dots");
+      if (!splash || !typed || !dots) return;
       const phrase = "Cargando tu Achante VIP";
-      let i = 0;
-      let finished = false;
-
-      const closeSplash = () => {
-        if (finished) return;
-        finished = true;
-        splash.classList.add("done");
-      };
-
-      requestAnimationFrame(() => barEl?.classList.add("expand"));
-
-      const typeTimer = setInterval(() => {
-        textEl.textContent = phrase.slice(0, ++i);
-        if (i >= phrase.length) {
-          clearInterval(typeTimer);
-          dotsEl.classList.add("active", "blink-cycle");
-          setTimeout(closeSplash, 2100);
-        }
+      let i = 0, done = false;
+      const close = () => { if (done) return; done = true; splash.classList.add("done"); };
+      requestAnimationFrame(() => bar?.classList.add("expand"));
+      const iv = setInterval(() => {
+        typed.textContent = phrase.slice(0, ++i);
+        if (i >= phrase.length) { clearInterval(iv); dots.classList.add("active", "blink"); setTimeout(close, 2100); }
       }, 55);
-
-      window.addEventListener("error", () => setTimeout(closeSplash, 900));
-      setTimeout(closeSplash, 5500);
+      setTimeout(close, 5500);
     })();
 
     const SUPABASE_URL = "https://dpxwzvbajwyudntplfjw.supabase.co";
@@ -425,13 +499,10 @@
     const ADMINS = ["zzmanuelpp@gmail.com", "achante58vip@gmail.com"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const PANAS_DEFAULT = Array.from({ length: 11 }, (_, i) => ({
-      slot_key: `pana_${i + 1}`,
-      title: `Pana ${i + 1}`,
-      subtitle: "150 mil seguidores · @pana",
-      target_url: "https://instagram.com",
-      image_url: ""
-    }));
+    const HERO_DEFAULT = [
+      { title: "URBANO FEST 2027", subtitle: "Sáb, 20 de febrero de 2027 · Caracas, VE", chip: "EVENTO DESTACADO", image_url: "" },
+      { title: "FESTIVAL VIP 2027", subtitle: "14 giras y estadios en Venezuela con código por cédula", chip: "VENEZUELA 2027", image_url: "" }
+    ];
 
     const TICKETERAS_DEFAULT = [
       { slot_key: "ticketera_1", title: "Ticketera Oficial 1", subtitle: "Conciertos Caracas", target_url: "" },
@@ -442,233 +513,257 @@
     ];
 
     const EVENTS_DEFAULT = [
-      { slot_key: "ev_shakira_2027", title: "Shakira — Las Mujeres Ya No Lloran Tour", subtitle: "Caracas · 15–17 ene 2027 (Estadio Monumental)", ticketera_key: "ticketera_1", target_url: "" },
-      { slot_key: "ev_delarose_2027", title: "De La Rose — Tu Voyage / Reggaetón Tour", subtitle: "Caracas / Valencia · 12–13 feb 2027", ticketera_key: "ticketera_2", target_url: "" },
-      { slot_key: "ev_melendi_2027", title: "Melendi — Pop Rock Tour", subtitle: "Caracas · 14 feb 2027 (Campo de Fútbol USB)", ticketera_key: "ticketera_3", target_url: "" },
-      { slot_key: "ev_chyno_nacho_2027", title: "Chyno y Nacho — En Vivo Tour", subtitle: "Valencia · 14 feb 2027 (Wynwood Park)", ticketera_key: "ticketera_4", target_url: "" },
-      { slot_key: "ev_miguel_mateos_2027", title: "Miguel Mateos — Rock en Español 40 Años", subtitle: "Caracas · 20 feb 2027 (Aula Magna UCV)", ticketera_key: "ticketera_5", target_url: "" },
-      { slot_key: "ev_los_cafres_2027", title: "Los Cafres — Reggae en Caracas", subtitle: "Caracas · 27 feb 2027 (Concha Acústica)", ticketera_key: "ticketera_1", target_url: "" },
-      { slot_key: "ev_marc_anthony_2027", title: "Marc Anthony — The Last Dance Tour", subtitle: "Caracas · 04 mar 2027 (Estadio Monumental UCV)", ticketera_key: "ticketera_2", target_url: "" },
-      { slot_key: "ev_silvestre_2027", title: "Silvestre Dangond — El Baile de Todos Tour", subtitle: "Caracas · 13 mar 2027 (Monumental Simón Bolívar)", ticketera_key: "ticketera_3", target_url: "" },
-      { slot_key: "ev_arch_enemy_2027", title: "Arch Enemy — Latin American Tour 2027", subtitle: "Caracas · 01 abr 2027 (La Carlota)", ticketera_key: "ticketera_4", target_url: "" },
-      { slot_key: "ev_rawayana_2027", title: "Rawayana — Regresa a Casa", subtitle: "Caracas · 02–03 abr 2027 (Monumental Simón Bolívar)", ticketera_key: "ticketera_5", target_url: "" },
-      { slot_key: "ev_turizo_2027", title: "Manuel Turizo — Apambichao Tour", subtitle: "Caracas / Valencia · 22–23 may 2027", ticketera_key: "ticketera_1", target_url: "" },
-      { slot_key: "ev_quevedo_2027", title: "Quevedo — El Baño Tour", subtitle: "Caracas · 11 jun 2027 (Campo de Fútbol USB)", ticketera_key: "ticketera_2", target_url: "" },
-      { slot_key: "ev_jowell_randy_2027", title: "Jowell & Randy — Vivo el Perreo 360", subtitle: "Caracas · 10 oct 2027 (Poliedro de Caracas)", ticketera_key: "ticketera_3", target_url: "" },
-      { slot_key: "ev_luis_miguel_2027", title: "Luis Miguel — Gira Internacional 2027", subtitle: "Caracas · 06 nov 2027 (Monumental Simón Bolívar)", ticketera_key: "ticketera_4", target_url: "" }
+      { slot_key: "ev_shakira_2027", title: "Shakira — Las Mujeres Ya No Lloran Tour", city: "Caracas", cat: "Pop", month: "2027-01", subtitle: "15–17 ene 2027 · Estadio Monumental", ticketera_key: "ticketera_1", target_url: "" },
+      { slot_key: "ev_delarose_2027", title: "De La Rose — Tu Voyage Tour", city: "Caracas", cat: "Urbano", month: "2027-02", subtitle: "12–13 feb 2027 · Caracas / Valencia", ticketera_key: "ticketera_2", target_url: "" },
+      { slot_key: "ev_melendi_2027", title: "Melendi — Pop Rock Tour", city: "Caracas", cat: "Pop", month: "2027-02", subtitle: "14 feb 2027 · Campo de Fútbol USB", ticketera_key: "ticketera_3", target_url: "" },
+      { slot_key: "ev_chyno_nacho_2027", title: "Chyno y Nacho — En Vivo Tour", city: "Valencia", cat: "Tropical", month: "2027-02", subtitle: "14 feb 2027 · Wynwood Park", ticketera_key: "ticketera_4", target_url: "" },
+      { slot_key: "ev_miguel_mateos_2027", title: "Miguel Mateos — 40 Años", city: "Caracas", cat: "Rock", month: "2027-02", subtitle: "20 feb 2027 · Aula Magna UCV", ticketera_key: "ticketera_5", target_url: "" },
+      { slot_key: "ev_los_cafres_2027", title: "Los Cafres — Reggae en Caracas", city: "Caracas", cat: "Rock", month: "2027-02", subtitle: "27 feb 2027 · Concha Acústica", ticketera_key: "ticketera_1", target_url: "" },
+      { slot_key: "ev_marc_anthony_2027", title: "Marc Anthony — The Last Dance Tour", city: "Caracas", cat: "Tropical", month: "2027-03", subtitle: "04 mar 2027 · Estadio Monumental UCV", ticketera_key: "ticketera_2", target_url: "" },
+      { slot_key: "ev_silvestre_2027", title: "Silvestre Dangond — El Baile de Todos", city: "Caracas", cat: "Tropical", month: "2027-03", subtitle: "13 mar 2027 · Monumental Simón Bolívar", ticketera_key: "ticketera_3", target_url: "" },
+      { slot_key: "ev_arch_enemy_2027", title: "Arch Enemy — Latin American Tour", city: "Caracas", cat: "Rock", month: "2027-04", subtitle: "01 abr 2027 · La Carlota", ticketera_key: "ticketera_4", target_url: "" },
+      { slot_key: "ev_rawayana_2027", title: "Rawayana — Regresa a Casa", city: "Caracas", cat: "Pop", month: "2027-04", subtitle: "02–03 abr 2027 · Monumental Simón Bolívar", ticketera_key: "ticketera_5", target_url: "" },
+      { slot_key: "ev_turizo_2027", title: "Manuel Turizo — Apambichao Tour", city: "Caracas", cat: "Urbano", month: "2027-05", subtitle: "22–23 may 2027 · Caracas / Valencia", ticketera_key: "ticketera_1", target_url: "" },
+      { slot_key: "ev_quevedo_2027", title: "Quevedo — El Baño Tour", city: "Caracas", cat: "Urbano", month: "2027-06", subtitle: "11 jun 2027 · Campo de Fútbol USB", ticketera_key: "ticketera_2", target_url: "" },
+      { slot_key: "ev_jowell_randy_2027", title: "Jowell & Randy — Perreo 360", city: "Caracas", cat: "Urbano", month: "2027-10", subtitle: "10 oct 2027 · Poliedro de Caracas", ticketera_key: "ticketera_3", target_url: "" },
+      { slot_key: "ev_luis_miguel_2027", title: "Luis Miguel — Gira 2027", city: "Caracas", cat: "Pop", month: "2027-11", subtitle: "06 nov 2027 · Monumental Simón Bolívar", ticketera_key: "ticketera_4", target_url: "" }
     ];
 
+    const PANAS_DEFAULT = Array.from({ length: 11 }, (_, i) => ({
+      slot_key: `pana_${i + 1}`, role: "CREW VIP", title: `Pana ${i + 1}`, subtitle: "@achante.pana · 200 mil seguidores"
+    }));
+
     let state = {
-      top5: [],
-      events: EVENTS_DEFAULT,
-      panas: PANAS_DEFAULT,
-      ticketeras: TICKETERAS_DEFAULT,
-      userCedula: localStorage.getItem("achante_cedula") || "",
-      userEmail: localStorage.getItem("achante_email") || ""
+      hero: HERO_DEFAULT, heroIdx: 0,
+      events: EVENTS_DEFAULT, top5: [], panas: PANAS_DEFAULT, ticketeras: TICKETERAS_DEFAULT,
+      favs: JSON.parse(localStorage.getItem("achante_favs") || "[]"),
+      cedula: localStorage.getItem("achante_cedula") || "",
+      email: localStorage.getItem("achante_email") || ""
     };
 
-    function toggleDrawer(open) { document.getElementById("drawer").classList.toggle("open", open); }
-    function nav(route) { toggleDrawer(false); openRoute(route); }
-    function openRoute(route) {
+    function toggleDrawer(o) { document.getElementById("drawer").classList.toggle("open", o); }
+    function nav(r) {
+      toggleDrawer(false);
       document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
-      (document.getElementById(`view-${route}`) || document.getElementById("view-inicio")).classList.add("active");
-      document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.b === route));
-      renderProfile();
+      (document.getElementById(`view-${r}`) || document.getElementById("view-inicio")).classList.add("active");
+      document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.b === r));
+      document.getElementById("btn-fav-top").classList.toggle("active", r === "favoritos");
+    }
+
+    function slideHero(d) {
+      const n = state.hero.length || 1;
+      state.heroIdx = (state.heroIdx + d + n) % n;
+      const track = document.getElementById("hero-track");
+      track.scrollTo({ left: state.heroIdx * track.clientWidth, behavior: "smooth" });
+      document.querySelectorAll("#hero-dots button").forEach((b, i) => b.classList.toggle("active", i === state.heroIdx));
+    }
+
+    function toggleFav(key, ev) {
+      ev?.stopPropagation();
+      state.favs = state.favs.includes(key) ? state.favs.filter(x => x !== key) : [...state.favs, key];
+      localStorage.setItem("achante_favs", JSON.stringify(state.favs));
+      renderAll();
     }
 
     function resolveTicketUrl(ev) {
-      if (ev.target_url && ev.target_url.startsWith("http")) return ev.target_url;
-      const match = state.ticketeras.find(t => t.slot_key === ev.ticketera_key);
-      return match?.target_url && match.target_url.startsWith("http") ? match.target_url : "#";
+      if (ev.target_url?.startsWith("http")) return ev.target_url;
+      const t = state.ticketeras.find(x => x.slot_key === ev.ticketera_key);
+      return t?.target_url?.startsWith("http") ? t.target_url : "#";
+    }
+
+    function openEventModal(ev) {
+      if (!state.cedula) {
+        alert("Primero verifica tu correo con OTP y ancla tu cédula para generar tu código VIP único.");
+        return openAuthModal();
+      }
+      const ced = state.cedula.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      document.getElementById("em-img").style.display = ev.image_url ? "block" : "none";
+      if (ev.image_url) document.getElementById("em-img").src = ev.image_url;
+      document.getElementById("em-cat").textContent = ev.cat || "VENEZUELA 2027";
+      document.getElementById("em-title").textContent = ev.title;
+      document.getElementById("em-meta").textContent = `${ev.subtitle || ""} · Cédula ${state.cedula}`;
+      document.getElementById("em-code").textContent = `VIP-${ced}-${ev.slot_key.toUpperCase()}`;
+      document.getElementById("em-link").href = resolveTicketUrl(ev);
+      document.getElementById("event-modal").showModal();
+    }
+
+    function copyCode() {
+      navigator.clipboard?.writeText(document.getElementById("em-code").textContent);
+      alert("Código VIP copiado.");
     }
 
     function renderAll() {
-      document.getElementById("top5-grid").innerHTML = (state.top5.length ? state.top5 : state.events.slice(0, 5))
-        .map((x, idx) => `<div class="card">${x.image_url ? `<img src="${x.image_url}" alt="${x.title}">` : ""}<strong>#${idx + 1} ${x.title}</strong><div class="muted">${x.subtitle || ""}</div></div>`).join("");
+      document.getElementById("hero-track").innerHTML = state.hero.map(s => `
+        <article class="hero-slide">
+          ${s.image_url ? `<img src="${s.image_url}" alt="${s.title}">` : ""}
+          <span class="tag-pill">★ ${s.chip || "EVENTO DESTACADO"}</span>
+          <h1 class="hero-title">${s.title}</h1>
+          <div style="font-size:13px;color:var(--muted);">${s.subtitle || ""}</div>
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <button class="btn-purple" onclick="nav('eventos')">🎟 Ver entradas</button>
+          </div>
+        </article>
+      `).join("");
+      document.getElementById("hero-dots").innerHTML = state.hero.map((_, i) =>
+        `<button class="${i === state.heroIdx ? "active" : ""}" onclick="state.heroIdx=${i};slideHero(0)"></button>`
+      ).join("");
+
+      const topList = (state.top5.length ? state.top5 : state.events.slice(0, 5));
+      const posterHtml = topList.map((x, i) => `
+        <div class="poster-card" onclick='openEventModal(${JSON.stringify(x)})'>
+          <span class="poster-num">${i + 1}</span>
+          <button class="fav-btn ${state.favs.includes(x.slot_key) ? "active" : ""}" onclick="toggleFav('${x.slot_key}', event)">♥</button>
+          ${x.image_url ? `<img src="${x.image_url}" alt="${x.title}">` : ""}
+          <strong>${x.title}</strong>
+          <span style="font-size:12px;color:var(--muted);">${x.subtitle || ""}</span>
+        </div>
+      `).join("");
+      document.getElementById("top5-scroll").innerHTML = posterHtml;
+      document.getElementById("top5-grid").innerHTML = posterHtml;
 
       renderEvents();
 
       document.getElementById("panas-grid").innerHTML = state.panas.map(p => `
-        <div class="card">
-          ${p.image_url ? `<img src="${p.image_url}" alt="${p.title}">` : ""}
+        <div class="pana-card">
+          ${p.image_url ? `<img class="pana-photo" src="${p.image_url}" alt="${p.title}">` : `<div class="pana-photo" style="display:grid;place-items:center;color:var(--muted);font-weight:800;">${p.title}</div>`}
+          <span class="pana-role">${p.role || "CREW VIP"}</span>
           <strong>${p.title}</strong>
-          <div class="muted">${p.subtitle || ""}</div>
-          <div class="row" style="margin-top:8px;">
-            <button class="btn-primary" onclick="preselectHire('${p.title.replace(/'/g, "\\'")}')">Contratar</button>
-          </div>
+          <span style="font-size:12px;color:var(--muted);">${p.subtitle || ""}</span>
+          <button class="btn-ghost" onclick="openPromoModal('${p.title.replace(/'/g, "\\'")}')">Contratar →</button>
         </div>
       `).join("");
 
       document.getElementById("ticketeras-grid").innerHTML = state.ticketeras.map(t => `
-        <div class="card">
-          ${t.image_url ? `<img src="${t.image_url}" alt="${t.title}">` : ""}
+        <div class="pana-card">
           <strong>${t.title}</strong>
-          <div class="muted">${t.subtitle || ""}</div>
-          <a class="icon-btn" style="display:inline-block;margin-top:8px;text-decoration:none;text-align:center;" href="${t.target_url || "#"}" target="_blank" rel="noopener">Abrir ticketera</a>
+          <span style="font-size:12px;color:var(--muted);">${t.subtitle || ""}</span>
+          <a class="btn-purple" href="${t.target_url || "#"}" target="_blank" rel="noopener">Abrir ticketera →</a>
         </div>
       `).join("");
 
-      const sel = document.getElementById("h-target");
-      sel.innerHTML = `<option value="Equipo completo (11 panas)">Equipo completo (11 panas)</option>` +
+      document.getElementById("pm-target").innerHTML =
+        `<option value="Equipo completo (11 panas)">Equipo completo (11 panas)</option>` +
         state.panas.map(p => `<option value="${p.title}">${p.title}</option>`).join("");
+
+      const favItems = state.events.filter(e => state.favs.includes(e.slot_key));
+      document.getElementById("fav-grid").innerHTML = favItems.length
+        ? favItems.map(e => `<div class="pana-card"><strong>${e.title}</strong><span style="font-size:12px;color:var(--muted);">${e.subtitle || ""}</span><button class="btn-purple" onclick='openEventModal(${JSON.stringify(e)})'>Ver código VIP</button></div>`).join("")
+        : `<div class="pana-card" style="color:var(--muted);">Aún no guardas eventos favoritos.</div>`;
     }
 
     function renderEvents() {
-      const q = (document.getElementById("q-search")?.value || "").toLowerCase();
-      const city = (document.getElementById("q-city")?.value || "").toLowerCase();
+      const q = (document.getElementById("f-q")?.value || "").toLowerCase();
+      const city = document.getElementById("f-city")?.value || "";
+      const cat = document.getElementById("f-cat")?.value || "";
+      const month = document.getElementById("f-month")?.value || "";
       const list = state.events.filter(e =>
         (!q || e.title.toLowerCase().includes(q) || (e.subtitle || "").toLowerCase().includes(q)) &&
-        (!city || (e.subtitle || "").toLowerCase().includes(city))
+        (!city || (e.city || e.subtitle || "").includes(city)) &&
+        (!cat || (e.cat || "").includes(cat)) &&
+        (!month || (e.month || "").includes(month))
       );
-      document.getElementById("events-grid").innerHTML = list.map(e => `
-        <div class="card">
+      const html = list.map(e => `
+        <div class="poster-card" onclick='openEventModal(${JSON.stringify(e)})'>
+          <button class="fav-btn ${state.favs.includes(e.slot_key) ? "active" : ""}" onclick="toggleFav('${e.slot_key}', event)">♥</button>
           ${e.image_url ? `<img src="${e.image_url}" alt="${e.title}">` : ""}
+          <span class="tag-pill">${e.subtitle || ""}</span>
           <strong>${e.title}</strong>
-          <div class="muted">${e.subtitle || ""}</div>
-          <button class="btn-primary" style="margin-top:8px;" onclick='openTicket(${JSON.stringify(e)})'>Obtener código VIP</button>
         </div>
       `).join("");
+      document.getElementById("home-events-grid").innerHTML = html;
+      document.getElementById("all-events-grid").innerHTML = html;
     }
 
-    function openTicket(ev) {
-      if (!state.userCedula) {
-        alert("Primero regístrate y confirma tu correo con tu cédula para generar tu código VIP único.");
-        return openRoute("auth");
-      }
-      const cleanCed = state.userCedula.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-      const code = `VIP-${cleanCed}-${ev.slot_key.toUpperCase()}`;
-      document.getElementById("tm-title").textContent = ev.title;
-      document.getElementById("tm-meta").textContent = `${ev.subtitle || ""} · Vinculado a cédula ${state.userCedula}`;
-      document.getElementById("tm-code").textContent = code;
-      document.getElementById("tm-link").href = resolveTicketUrl(ev);
-      document.getElementById("ticket-modal").showModal();
+    function openPromoModal(target) {
+      if (target) document.getElementById("pm-target").value = target;
+      document.getElementById("promo-modal").showModal();
     }
-
-    function copyTicketCode() {
-      navigator.clipboard?.writeText(document.getElementById("tm-code").textContent);
-      alert("Código copiado. Pégalo en la ticketera oficial.");
-    }
-
-    function preselectHire(name) {
-      openRoute("promo");
-      document.getElementById("h-target").value = name;
-    }
-
-    function submitHire(e) {
+    function submitPromo(e) {
       e.preventDefault();
-      document.getElementById("h-status").textContent =
-        `Solicitud registrada para ${document.getElementById("h-target").value} (Cédula ${document.getElementById("h-cedula").value}, Presupuesto $${document.getElementById("h-budget").value}).`;
+      document.getElementById("pm-status").textContent = `Solicitud enviada para ${document.getElementById("pm-target").value}.`;
     }
-
+    function openAuthModal() {
+      const box = document.getElementById("auth-logged");
+      if (state.cedula) { box.style.display = "block"; box.innerHTML = `Activa: <strong>${state.email}</strong> · Cédula <strong>${state.cedula}</strong>`; }
+      document.getElementById("auth-modal").showModal();
+    }
     async function sendOtp() {
-      const cedula = document.getElementById("auth-cedula").value.trim();
-      const email = document.getElementById("auth-email").value.trim();
+      const cedula = document.getElementById("otp-cedula").value.trim();
+      const email = document.getElementById("otp-email").value.trim();
       if (!cedula || !email) return;
-      localStorage.setItem("achante_pending_cedula", cedula);
+      localStorage.setItem("achante_pending_ced", cedula);
       const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
-      document.getElementById("auth-msg").textContent = error ? error.message : "Código enviado a tu correo. Revisa bandeja o spam.";
+      document.getElementById("otp-msg").textContent = error ? error.message : "Código OTP enviado al correo.";
     }
-
     async function verifyOtp() {
-      const email = document.getElementById("auth-email").value.trim();
-      const token = document.getElementById("auth-code").value.trim();
-      const cedula = localStorage.getItem("achante_pending_cedula") || document.getElementById("auth-cedula").value.trim();
+      const email = document.getElementById("otp-email").value.trim();
+      const token = document.getElementById("otp-code").value.trim();
+      const cedula = localStorage.getItem("achante_pending_ced") || document.getElementById("otp-cedula").value.trim();
       const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
-      if (error) return (document.getElementById("auth-msg").textContent = error.message);
-      state.userCedula = cedula;
-      state.userEmail = email;
-      localStorage.setItem("achante_cedula", cedula);
-      localStorage.setItem("achante_email", email);
-      document.getElementById("auth-msg").textContent = "Correo confirmado y cédula vinculada.";
-      openRoute("perfil");
+      if (error) return (document.getElementById("otp-msg").textContent = error.message);
+      state.cedula = cedula; state.email = email;
+      localStorage.setItem("achante_cedula", cedula); localStorage.setItem("achante_email", email);
+      document.getElementById("otp-msg").textContent = "Cédula anclada correctamente.";
     }
-
-    function renderProfile() {
-      const box = document.getElementById("perfil-box");
-      if (!state.userCedula) return (box.textContent = "Inicia sesión para ver tu cédula y tu código VIP intransferible.");
-      box.innerHTML = `<strong>Correo:</strong> ${state.userEmail}<br><strong>Cédula:</strong> ${state.userCedula}<br><span class="muted">Uso único e intransferible.</span>`;
+    function openIgModal() {
+      document.getElementById("ig-grid").innerHTML = state.events.slice(0, 6).map(e =>
+        `<div class="pana-card">${e.image_url ? `<img class="pana-photo" src="${e.image_url}" alt="${e.title}">` : `<div class="pana-photo"></div>`}<small>${e.title}</small></div>`
+      ).join("");
+      document.getElementById("ig-modal").showModal();
     }
 
     async function adminLogin() {
       const email = document.getElementById("adm-email").value.trim().toLowerCase();
       const password = document.getElementById("adm-pass").value;
-      if (!ADMINS.includes(email)) return alert("Este correo no está autorizado como administrador.");
+      if (!ADMINS.includes(email)) return alert("Correo no autorizado.");
       const { error } = await sb.auth.signInWithPassword({ email, password });
       if (error) return alert(error.message);
-      document.getElementById("adm-active-user").textContent = `Sesión: ${email}`;
-      document.getElementById("admin-gate").style.display = "none";
-      document.getElementById("admin-cms").style.display = "block";
+      document.getElementById("adm-user").textContent = email;
+      document.getElementById("adm-login-box").style.display = "none";
+      document.getElementById("adm-panel").style.display = "flex";
     }
-
     async function adminLogout() {
       await sb.auth.signOut();
-      document.getElementById("admin-gate").style.display = "block";
-      document.getElementById("admin-cms").style.display = "none";
+      document.getElementById("adm-login-box").style.display = "flex";
+      document.getElementById("adm-panel").style.display = "none";
     }
-
     async function saveCms(e) {
       e.preventDefault();
-      const status = document.getElementById("cms-status");
-      status.textContent = "Guardando...";
+      const st = document.getElementById("cms-status");
+      st.textContent = "Guardando...";
       try {
         const { data: { session } } = await sb.auth.getSession();
         const email = session?.user?.email?.toLowerCase();
-        if (!email || !ADMINS.includes(email)) throw new Error("Debes iniciar sesión con zzmanuelpp@gmail.com o achante58vip@gmail.com.");
-
+        if (!email || !ADMINS.includes(email)) throw new Error("Sesión admin requerida.");
         const section = document.getElementById("cms-section").value;
-        const slotKey = document.getElementById("cms-slot").value.trim();
+        const slot_key = document.getElementById("cms-slot").value.trim();
         const title = document.getElementById("cms-title").value.trim();
         const subtitle = document.getElementById("cms-sub").value.trim();
-        const targetUrl = document.getElementById("cms-url").value.trim();
+        const target_url = document.getElementById("cms-url").value.trim();
         const file = document.getElementById("cms-file").files[0];
-
-        let imageUrl = "";
+        let image_url = "";
         if (file) {
           const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
-          const path = `${section}/${slotKey}-${Date.now()}.${ext}`;
+          const path = `${section}/${slot_key}-${Date.now()}.${ext}`;
           const { error: upErr } = await sb.storage.from("media").upload(path, file, { upsert: true });
           if (upErr) throw upErr;
-          imageUrl = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+          image_url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
         }
-
         const { error } = await sb.from("plantillas_del_sitio").upsert({
-          section,
-          slot_key: slotKey,
-          title,
-          subtitle,
-          target_url: targetUrl,
-          image_url: imageUrl || "https://via.placeholder.com/600x400?text=Achante+58",
-          is_active: true,
-          updated_at: new Date().toISOString()
+          section, slot_key, title, subtitle, target_url, image_url, is_active: true, updated_at: new Date().toISOString()
         }, { onConflict: "slot_key" });
         if (error) throw error;
-
-        status.textContent = "Guardado en Supabase.";
-        await loadFromSupabase();
-      } catch (err) {
-        status.textContent = "Error: " + err.message;
-      }
+        st.textContent = "Guardado en Supabase.";
+        await loadSupabase();
+      } catch (err) { st.textContent = "Error: " + err.message; }
     }
 
-    async function loadFromSupabase() {
+    async function loadSupabase() {
       try {
         const { data } = await sb.from("plantillas_del_sitio").select("*").eq("is_active", true).order("sort_order", { ascending: true });
         if (!data?.length) return;
-        const cfg = data.find(x => x.section === "site_config");
-        if (cfg) {
-          if (cfg.subtitle?.startsWith("#")) document.documentElement.style.setProperty("--accent", cfg.subtitle);
-          if (cfg.title) document.getElementById("brand-logo").textContent = cfg.title;
-        }
-        const hero = data.find(x => x.section === "hero_carousel");
-        if (hero) {
-          document.getElementById("hero-title").textContent = hero.title;
-          document.getElementById("hero-desc").textContent = hero.subtitle || "";
-          if (hero.image_url) {
-            const img = document.getElementById("hero-img");
-            img.src = hero.image_url;
-            img.style.display = "block";
-          }
-        }
+        const h = data.filter(x => x.section === "hero_carousel");
+        if (h.length) state.hero = h;
         state.top5 = data.filter(x => x.section === "top5");
         const ev = data.filter(x => x.section === "event_card");
         if (ev.length) state.events = ev;
@@ -681,7 +776,7 @@
     }
 
     renderAll();
-    loadFromSupabase();
+    loadSupabase();
   </script>
 </body>
 </html>
