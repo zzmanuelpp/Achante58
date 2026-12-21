@@ -3,1102 +3,535 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Achante+58 — Tu Achante VIP | Caracas 2027</title>
+  <title>Achante+58 — Venezuela 2027</title>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg-deep: #070709;
-      --bg-card: rgba(14, 13, 20, 0.9);
-      --border-subtle: rgba(255, 255, 255, 0.08);
-      --border-purple: rgba(168, 85, 247, 0.44);
-      --rodapie: linear-gradient(120deg, #160926 0%, #2d124d 38%, #4c1d95 68%, #1e0d33 100%);
+      --bg: #070709;
+      --surface: #12101a;
+      --surface-2: #1b1629;
+      --ink: #f5f3ff;
+      --muted: #b4a9cc;
+      --accent: #8b5cf6;
+      --accent-2: #c084fc;
+      --border: rgba(168, 85, 247, 0.32);
     }
-
     * { box-sizing: border-box; }
-
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg-deep);
-      color: #f4f4f6;
-      min-height: 100vh;
-      overflow-x: hidden;
-      background-image:
-        radial-gradient(circle at 14% 14%, rgba(124, 58, 237, 0.2), transparent 36%),
-        radial-gradient(circle at 86% 12%, rgba(217, 70, 239, 0.12), transparent 34%),
-        radial-gradient(circle at 50% 90%, rgba(88, 28, 135, 0.18), transparent 46%);
-      background-attachment: fixed;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      padding-bottom: 76px;
     }
-
-    h1, h2, h3, .font-display { font-family: 'Space Grotesk', 'Inter', sans-serif; }
-
-    .rodapie-bar {
-      background: var(--rodapie);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    /* Splash: exactamente 2 ciclos de puntos */
+    #splash {
+      position: fixed; inset: 0; z-index: 999;
+      background: radial-gradient(circle at 50% 35%, #2e1065, var(--bg) 70%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
     }
-
-    .glass-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-subtle);
-      backdrop-filter: blur(10px);
-      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+    #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .dots::after {
+      content: "";
+      animation: dotsCycle 1.2s steps(4, end) 2 forwards;
     }
-    .glass-card:hover {
-      border-color: var(--border-purple);
-      box-shadow: 0 12px 32px -12px rgba(168, 85, 247, 0.28);
-      transform: translateY(-2px);
+    @keyframes dotsCycle {
+      0% { content: ""; }
+      25% { content: "."; }
+      50% { content: ".."; }
+      75%, 100% { content: "..."; }
     }
-
-    #splash-screen {
-      position: fixed;
-      inset: 0;
-      background: radial-gradient(circle at 50% 42%, #1d0d33 0%, #070709 68%);
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.85s ease, visibility 0.85s ease;
+    header {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px;
+      background: rgba(7, 7, 9, 0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    #splash-screen.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
-
-    .splash-chrome {
-      background: linear-gradient(180deg, #ffffff 0%, #d1d5db 48%, #9ca3af 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    .logo { font-weight: 900; letter-spacing: 0.04em; color: var(--accent-2); }
+    .icon-btn {
+      background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 600;
     }
-    .splash-purple {
-      background: linear-gradient(135deg, #f0abfc 0%, #a855f7 48%, #7c3aed 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+    /* Drawer Menú +58 */
+    #drawer {
+      position: fixed; inset: 0; z-index: 80; display: none;
+      background: rgba(7, 7, 9, 0.72);
     }
-    .splash-cursor {
-      display: inline-block;
-      width: 2px;
-      height: 1.15em;
-      background: #c084fc;
-      margin-left: 4px;
-      animation: blinkCursor 0.7s infinite;
+    #drawer.open { display: flex; justify-content: flex-end; }
+    .drawer-panel {
+      width: min(360px, 92vw); height: 100%; overflow-y: auto;
+      background: #140c24; border-left: 1px solid var(--border); padding: 18px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    @keyframes blinkCursor { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
-
-    .splash-dot {
-      width: 7px; height: 7px; border-radius: 999px; background: #4b5563;
-      transition: all 0.2s ease;
+    .menu-item {
+      text-align: left; background: transparent; border: 0; color: var(--ink);
+      padding: 11px 10px; border-radius: 10px; font-size: 15px; cursor: pointer;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
     }
-    .splash-dot.active {
-      background: #e879f9; transform: scale(1.35); box-shadow: 0 0 12px #a855f7;
+    .menu-item:hover { background: rgba(139, 92, 246, 0.18); }
+    main { max-width: 980px; margin: 0 auto; padding: 16px; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .hero {
+      position: relative; overflow: hidden;
+      border-radius: 20px; padding: 24px; min-height: 250px;
+      border: 1px solid var(--border);
+      background: linear-gradient(160deg, rgba(88,28,135,0.65), rgba(7,7,9,0.95));
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 10px;
     }
-
-    .page-view { display: none; }
-    .page-view.active {
-      display: block;
-      animation: pageFadeIn 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    .hero img.bg {
+      position: absolute; inset: 0; width: 100%; height: 100%;
+      object-fit: cover; opacity: 0.35; z-index: 0;
     }
-    @keyframes pageFadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+    .hero > * { position: relative; z-index: 1; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+      display: flex; flex-direction: column; gap: 6px;
     }
-
-    .faq-answer { display: none; }
-    .faq-item.open .faq-answer { display: block; }
-    .faq-item.open .faq-icon { transform: rotate(45deg); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border: 0;
+      border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer;
+    }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
+    input, select, textarea {
+      background: var(--bg); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-family: inherit;
+    }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      background: #0d0b14; border-top: 1px solid var(--border); padding: 6px 4px;
+    }
+    .bottom-nav button {
+      background: transparent; border: 0; color: var(--muted); font-size: 12px; padding: 6px 2px; cursor: pointer;
+    }
+    .bottom-nav button.active { color: var(--accent-2); font-weight: 700; }
+    dialog {
+      background: var(--surface); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 18px; width: min(520px, 94vw); padding: 18px;
+    }
+    dialog::backdrop { background: rgba(0,0,0,0.72); }
+    .muted { color: var(--muted); font-size: 13px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   </style>
 </head>
-<body class="flex flex-col min-h-screen">
-
-  <!-- SPLASH SCREEN -->
-  <div id="splash-screen">
-    <div class="text-center px-6">
-      <div class="font-display font-bold tracking-wider text-5xl sm:text-7xl select-none mb-6 drop-shadow-[0_0_28px_rgba(168,85,247,0.42)]">
-        <span class="splash-chrome">ACHANTE</span><span class="splash-purple">+58</span>
-      </div>
-      <div class="min-h-[32px] flex items-center justify-center text-base sm:text-lg tracking-widest text-zinc-200 mb-5">
-        <span id="splash-text"></span><span id="splash-cursor" class="splash-cursor"></span>
-        <span id="splash-dots" class="inline-flex gap-1.5 ml-2 opacity-0 transition-opacity duration-300">
-          <span id="dot-1" class="splash-dot"></span>
-          <span id="dot-2" class="splash-dot"></span>
-          <span id="dot-3" class="splash-dot"></span>
-        </span>
-      </div>
-      <div class="w-72 sm:w-80 h-1 bg-white/10 rounded-full overflow-hidden mx-auto">
-        <div id="splash-progress" class="h-full w-0 bg-gradient-to-r from-violet-600 via-purple-400 to-fuchsia-400 transition-all duration-200"></div>
-      </div>
-    </div>
-    <p class="absolute bottom-6 left-4 right-4 text-center text-xs text-zinc-400 tracking-wide">
-      © 2026–2027 Achante+58 · Todos los derechos reservados · Hecho en Venezuela para Venezuela
-    </p>
+<body>
+  <div id="splash">
+    <div class="logo" style="font-size:28px;">ACHANTE+58</div>
+    <div>Cargando tu Achante VIP<span class="dots"></span></div>
   </div>
 
-  <!-- HEADER -->
-  <header class="rodapie-bar sticky top-0 z-50 border-b border-purple-400/35 px-4 sm:px-6 py-3 flex items-center justify-between">
-    <button onclick="navigate('inicio')" class="flex items-center gap-2 text-left">
-      <span id="site-brand-display" class="font-display font-bold text-xl sm:text-2xl tracking-wider">
-        <span class="splash-chrome">ACHANTE</span><span class="splash-purple">+58</span>
-      </span>
-    </button>
-
-    <nav id="top-nav" class="hidden md:flex items-center gap-1 text-xs font-semibold text-purple-100/90"></nav>
-
-    <div class="flex items-center gap-2.5 sm:gap-3">
-      <button id="header-auth-btn" onclick="handleHeaderAuthClick()" class="bg-gradient-to-r from-violet-600 to-purple-500 hover:from-violet-500 hover:to-purple-400 text-white text-xs sm:text-sm font-semibold px-3.5 sm:px-4 py-2 rounded-xl transition shadow-lg shadow-purple-900/40">
-        Iniciar sesión
-      </button>
-      <button onclick="toggleDrawer(true)" aria-label="Abrir menú" class="w-10 h-10 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 flex flex-col items-center justify-center gap-1.5 transition">
-        <span class="block w-5 h-0.5 bg-white rounded-full"></span>
-        <span class="block w-5 h-0.5 bg-white rounded-full"></span>
-        <span class="block w-5 h-0.5 bg-white rounded-full"></span>
-      </button>
+  <header>
+    <div class="logo" id="brand-logo">ACHANTE+58</div>
+    <div class="row">
+      <button class="icon-btn" onclick="openRoute('perfil')">Perfil</button>
+      <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
     </div>
   </header>
 
-  <!-- MENÚ HAMBURGUESA -->
-  <div id="drawer-overlay" onclick="toggleDrawer(false)" class="fixed inset-0 bg-black/70 backdrop-blur-sm z-[60] hidden"></div>
-  <aside id="drawer" class="fixed top-0 right-0 h-full w-80 max-w-[88vw] bg-[#0c0a13] border-l border-purple-400/30 z-[70] transform translate-x-full transition-transform duration-300 flex flex-col p-5 overflow-y-auto">
-    <div class="flex items-center justify-between pb-4 mb-3 border-b border-white/10">
-      <span class="font-display font-bold text-lg text-white">Menú <span class="text-purple-400">+58</span></span>
-      <button onclick="toggleDrawer(false)" class="w-8 h-8 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-sm">✕</button>
-    </div>
-    <div id="drawer-links" class="flex flex-col gap-1 text-sm"></div>
-    <button onclick="openAdminModal()" class="text-left px-3 py-2.5 rounded-xl hover:bg-purple-500/20 text-purple-200 font-semibold transition mt-4 border border-purple-400/30 bg-white/5 text-sm">
-      🛡️ Superusuario (Supabase Auth)
-    </button>
-  </aside>
-
-  <!-- CONTENIDO PRINCIPAL -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-
-    <!-- 1. INICIO -->
-    <section id="page-inicio" class="page-view active space-y-10">
-      <div class="relative rounded-3xl overflow-hidden border border-purple-400/30 shadow-2xl shadow-purple-950/50 bg-[#0b0912]">
-        <img src="https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1600&q=70" alt="Ambiente de concierto" class="absolute inset-0 w-full h-full object-cover opacity-20 pointer-events-none" />
-        <div id="hero-slides" class="relative h-[370px] sm:h-[470px] w-full"></div>
-        <button onclick="moveHeroSlide(-1)" aria-label="Anterior" class="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-purple-600/80 border border-white/20 flex items-center justify-center text-lg transition z-20">‹</button>
-        <button onclick="moveHeroSlide(1)" aria-label="Siguiente" class="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-black/55 hover:bg-purple-600/80 border border-white/20 flex items-center justify-center text-lg transition z-20">›</button>
-        <div id="hero-dots" class="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-2 z-20"></div>
+  <div id="drawer" onclick="if(event.target===this) toggleDrawer(false)">
+    <nav class="drawer-panel">
+      <div class="row" style="justify-content:space-between;">
+        <strong>Menú +58</strong>
+        <button class="icon-btn" onclick="toggleDrawer(false)">✕</button>
       </div>
-
-      <div class="space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <span class="text-xs font-semibold uppercase tracking-widest text-purple-300">Explora Achante+58</span>
-            <h2 id="home-heading-display" class="font-display text-2xl sm:text-3xl font-bold">Tu punto de encuentro VIP en Venezuela</h2>
-          </div>
-          <p id="site-subtitle-display" class="text-xs sm:text-sm text-zinc-400 max-w-md">Cada sección tiene su propia página dedicada. Elige a dónde quieres ir.</p>
-        </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          <button onclick="navigate('cartelera')" class="glass-card rounded-2xl p-5 text-left flex flex-col gap-3">
-            <span class="w-11 h-11 rounded-xl bg-purple-600/25 border border-purple-400/40 flex items-center justify-center text-xl">🎟️</span>
-            <div>
-              <h3 class="font-display text-lg font-bold text-white" data-title-ref="cartelera">Cartelera Caracas 2027</h3>
-              <p class="text-xs text-zinc-400 mt-1">13 conciertos con códigos únicos y enlace oficial.</p>
-            </div>
-            <span class="mt-auto text-xs font-semibold text-purple-300">Ver cartelera →</span>
-          </button>
-
-          <button onclick="navigate('panas')" class="glass-card rounded-2xl p-5 text-left flex flex-col gap-3">
-            <span class="w-11 h-11 rounded-xl bg-fuchsia-600/25 border border-fuchsia-400/40 flex items-center justify-center text-xl">🔥</span>
-            <div>
-              <h3 class="font-display text-lg font-bold text-white" data-title-ref="panas">Los Panas del Achante</h3>
-              <p class="text-xs text-zinc-400 mt-1">11 creadores verificados listos para contratar.</p>
-            </div>
-            <span class="mt-auto text-xs font-semibold text-fuchsia-300">Conocer equipo →</span>
-          </button>
-
-          <button onclick="navigate('empresas')" class="glass-card rounded-2xl p-5 text-left flex flex-col gap-3">
-            <span class="w-11 h-11 rounded-xl bg-amber-500/20 border border-amber-400/40 flex items-center justify-center text-xl">🏆</span>
-            <div>
-              <h3 class="font-display text-lg font-bold text-white" data-title-ref="empresas">Top 5 Empresas Aliadas</h3>
-              <p class="text-xs text-zinc-400 mt-1">Marcas patrocinadoras con beneficios VIP.</p>
-            </div>
-            <span class="mt-auto text-xs font-semibold text-amber-300">Ver aliados →</span>
-          </button>
-
-          <button onclick="navigate('instagram')" class="glass-card rounded-2xl p-5 text-left flex flex-col gap-3">
-            <span class="w-11 h-11 rounded-xl bg-pink-600/25 border border-pink-400/40 flex items-center justify-center text-xl">📸</span>
-            <div>
-              <h3 class="font-display text-lg font-bold text-white" data-title-ref="instagram">Feed Instagram</h3>
-              <p class="text-xs text-zinc-400 mt-1">5 cuentas conectadas con previas y noticias.</p>
-            </div>
-            <span class="mt-auto text-xs font-semibold text-pink-300">Abrir feed →</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-3xl p-6 sm:p-8 border border-purple-400/35 flex flex-col md:flex-row items-center justify-between gap-6">
-        <div class="space-y-1.5 text-center md:text-left">
-          <span class="text-xs font-semibold uppercase tracking-widest text-purple-300">Acceso gratuito</span>
-          <h3 class="font-display text-2xl font-bold">¿Listo para tu código de descuento único?</h3>
-          <p class="text-sm text-zinc-400">Regístrate con tu cédula, verifica tu correo y desbloquea códigos exclusivos en las 5 ticketeras oficiales.</p>
-        </div>
-        <div class="flex flex-wrap justify-center gap-3 shrink-0">
-          <button onclick="navigate('cartelera')" class="px-5 py-2.5 rounded-xl border border-purple-400/40 text-sm font-semibold text-purple-100 hover:bg-purple-500/20 transition">Ver 13 conciertos</button>
-          <button onclick="navigate('auth')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-sm font-semibold hover:opacity-95 transition">Crear cuenta gratis</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. CARTELERA -->
-    <section id="page-cartelera" class="page-view space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-widest text-purple-300">Caracas · 2027</span>
-          <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1" data-title-ref="cartelera">Cartelera Caracas 2027</h1>
-          <p class="text-sm text-zinc-400 mt-1">Genera tu código único ligado a tu cédula y dirígete a la ticketera oficial.</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button onclick="filterEvents('all')" id="flt-all" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-purple-600 text-white border border-purple-400/50 transition">Todos (13)</button>
-          <button onclick="filterEvents('confirmado')" id="flt-confirmado" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10 transition">Confirmados</button>
-          <button onclick="filterEvents('por_confirmar')" id="flt-por_confirmar" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white/5 text-zinc-300 border border-white/10 hover:bg-white/10 transition">Por confirmar</button>
-        </div>
-      </div>
-      <div id="events-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- 3. LOS PANAS -->
-    <section id="page-panas" class="page-view space-y-6">
-      <div class="border-b border-white/10 pb-5">
-        <span class="text-xs font-semibold uppercase tracking-widest text-fuchsia-300">Directorio Oficial</span>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1" data-title-ref="panas">Los Panas del Achante</h1>
-        <p class="text-sm text-zinc-400 mt-1">Contrata creadores verificados para campañas, previas, cobertura de eventos y activaciones de marca.</p>
-      </div>
-      <div id="panas-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></div>
-    </section>
-
-    <!-- 4. EMPRESAS -->
-    <section id="page-empresas" class="page-view space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-white/10 pb-5">
-        <div>
-          <span class="text-xs font-semibold uppercase tracking-widest text-amber-300">Patrocinadores Oficiales</span>
-          <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1" data-title-ref="empresas">Top 5 Empresas Aliadas</h1>
-          <p class="text-sm text-zinc-400 mt-1">Marcas que impulsan la movida de conciertos y ofrecen beneficios exclusivos a la comunidad.</p>
-        </div>
-        <button onclick="navigate('promocionarme')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-xs font-semibold hover:opacity-95 transition w-fit">Quiero aparecer aquí →</button>
-      </div>
-      <div id="sponsors-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- 5. INSTAGRAM -->
-    <section id="page-instagram" class="page-view space-y-6">
-      <div class="border-b border-white/10 pb-5">
-        <span class="text-xs font-semibold uppercase tracking-widest text-pink-300">Cobertura diaria</span>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1" data-title-ref="instagram">Feed Instagram</h1>
-        <p class="text-sm text-zinc-400 mt-1">5 cuentas conectadas con previas, códigos y noticias diarias.</p>
-      </div>
-      <div id="instagram-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- 6. TICKETERAS -->
-    <section id="page-ticketeras" class="page-view space-y-6">
-      <div class="border-b border-white/10 pb-5">
-        <span class="text-xs font-semibold uppercase tracking-widest text-emerald-300">Compra segura</span>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1" data-title-ref="ticketeras">Ticketeras Oficiales</h1>
-        <p class="text-sm text-zinc-400 mt-1">Achante+58 nunca revende entradas: siempre te conectamos directo con la boletería autorizada.</p>
-      </div>
-      <div id="ticketeras-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-    </section>
-
-    <!-- 7. AUTH -->
-    <section id="page-auth" class="page-view">
-      <div class="max-w-lg mx-auto glass-card rounded-3xl p-6 sm:p-8 border border-purple-400/35">
-        <div class="text-center mb-5">
-          <h1 class="font-display text-2xl font-bold">Tu cuenta Achante+58</h1>
-          <p class="text-xs text-zinc-400 mt-1">Verifica tu correo para emitir códigos únicos atados a tu cédula.</p>
-        </div>
-        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-black/50 border border-white/10 mb-6">
-          <button id="tab-login" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-sm font-semibold bg-purple-600 text-white transition">Iniciar sesión</button>
-          <button id="tab-register" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl text-sm font-semibold text-zinc-400 hover:text-white transition">Registrarme</button>
-        </div>
-
-        <form id="form-login" onsubmit="handleLogin(event)" class="space-y-4">
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Correo electrónico o Cédula</label>
-            <input id="login-id" type="text" required placeholder="tu@correo.com o V-20123456" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm focus:outline-none focus:border-purple-400" />
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Contraseña</label>
-            <input id="login-pass" type="password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm focus:outline-none focus:border-purple-400" />
-          </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 font-semibold text-sm hover:opacity-95 transition">Entrar a mi cuenta</button>
-          <button type="button" onclick="loginDemoUser()" class="w-full py-2.5 rounded-xl border border-purple-400/40 text-purple-200 text-xs font-semibold hover:bg-purple-500/15 transition">
-            Entrar rápido con Cuenta Demo (Verificada)
-          </button>
-        </form>
-
-        <form id="form-register" onsubmit="handleRegister(event)" class="space-y-3 hidden">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs text-zinc-400 mb-1">Nombre</label><input id="reg-name" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-            <div><label class="block text-xs text-zinc-400 mb-1">Apellido</label><input id="reg-last" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div><label class="block text-xs text-zinc-400 mb-1">Cédula</label><input id="reg-ci" required placeholder="V-12345678" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-            <div><label class="block text-xs text-zinc-400 mb-1">Teléfono</label><input id="reg-phone" type="tel" required placeholder="0412-0000000" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          </div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Correo electrónico (confirmación OTP)</label><input id="reg-email" type="email" required placeholder="tu@correo.com" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Dirección</label><input id="reg-address" required placeholder="Caracas, Venezuela" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Contraseña</label><input id="reg-pass" type="password" required minlength="4" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 font-semibold text-sm hover:opacity-95 transition">Enviar código OTP a mi correo</button>
-        </form>
-
-        <div id="otp-box" class="hidden space-y-4">
-          <div class="p-3.5 rounded-xl bg-purple-950/60 border border-purple-400/40 text-xs text-purple-100 leading-relaxed">
-            <strong>Correo simulado recibido:</strong> Tu código de verificación de 6 dígitos es <span id="otp-preview-code" class="font-mono font-bold text-base text-fuchsia-300 tracking-widest ml-1"></span>
-          </div>
-          <div>
-            <label class="block text-xs text-zinc-400 mb-1">Ingresa el código de 6 dígitos</label>
-            <input id="otp-input" maxlength="6" placeholder="000000" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-center font-mono text-lg tracking-[0.4em]" />
-          </div>
-          <button onclick="verifyEmailOtp()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-semibold text-sm transition">Verificar correo y activar cuenta</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 8. PERFIL -->
-    <section id="page-perfil" class="page-view space-y-8">
-      <div id="profile-container"></div>
-    </section>
-
-    <!-- 9. QUIÉNES SOMOS -->
-    <section id="page-quienes" class="page-view space-y-6">
-      <div class="max-w-4xl mx-auto glass-card rounded-3xl p-6 sm:p-10 border border-purple-400/30 space-y-5">
-        <span class="text-xs font-semibold uppercase tracking-widest text-purple-300">Nuestra historia</span>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold" data-title-ref="quienes">Quiénes Somos</h1>
-        <p class="text-zinc-300 leading-relaxed">
-          <strong class="text-white">Achante+58</strong> nace en Venezuela como un punto de encuentro editorial y digital para la cultura de conciertos, festivales y entretenimiento en vivo. Conectamos a los fanáticos con las <strong class="text-purple-300">5 ticketeras oficiales</strong>, reunimos a los <strong class="text-purple-300">11 Los Panas del Achante</strong> y premiamos a los usuarios registrados con códigos únicos intransferibles.
-        </p>
-      </div>
-    </section>
-
-    <!-- 10. PROMOCIONARME -->
-    <section id="page-promocionarme" class="page-view space-y-8">
-      <div class="border-b border-white/10 pb-5">
-        <span class="text-xs font-semibold uppercase tracking-widest text-fuchsia-300">Alianzas Comerciales</span>
-        <h1 class="font-display text-3xl sm:text-4xl font-bold mt-1" data-title-ref="promocionarme">Quiero Promocionarme</h1>
-      </div>
-      <div class="max-w-xl mx-auto glass-card rounded-3xl p-6 sm:p-8 border border-purple-400/35 space-y-4">
-        <h2 class="font-display text-2xl font-bold">Solicitar información</h2>
-        <form onsubmit="submitPromoForm(event)" class="space-y-3">
-          <div><label class="block text-xs text-zinc-400 mb-1">Empresa / Marca</label><input name="target_name" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Tu nombre</label><input name="sender_name" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Correo de contacto</label><input name="sender_email" type="email" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Objetivo</label><textarea name="notes" rows="3" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm"></textarea></div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 font-semibold text-sm">Enviar solicitud</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- 11. FAQ -->
-    <section id="page-faq" class="page-view space-y-6">
-      <div class="max-w-3xl mx-auto space-y-4">
-        <h1 class="font-display text-3xl font-bold" data-title-ref="faq">Preguntas Frecuentes</h1>
-        <div id="faq-list" class="space-y-3"></div>
-      </div>
-    </section>
-
-    <!-- 12. CONTACTO -->
-    <section id="page-contacto" class="page-view">
-      <div class="max-w-xl mx-auto glass-card rounded-3xl p-6 sm:p-8 space-y-4">
-        <h1 class="font-display text-3xl font-bold" data-title-ref="contacto">Contacto</h1>
-        <form onsubmit="submitContactForm(event)" class="space-y-3">
-          <div><label class="block text-xs text-zinc-400 mb-1">Nombre</label><input name="sender_name" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Correo</label><input name="sender_email" type="email" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Mensaje</label><textarea name="notes" rows="4" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm"></textarea></div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 font-semibold text-sm">Enviar mensaje</button>
-        </form>
-      </div>
-    </section>
-
-    <!-- 13. TÉRMINOS -->
-    <section id="page-terminos" class="page-view">
-      <div class="max-w-3xl mx-auto glass-card rounded-3xl p-6 sm:p-10 space-y-4 border border-purple-400/25">
-        <h1 class="font-display text-3xl font-bold" data-title-ref="terminos">Términos y Privacidad</h1>
-        <p class="text-sm text-zinc-300 leading-relaxed">Cada código generado en Achante+58 es personal, intransferible y está asociado a la cédula del titular verificado. Las compras se realizan en las ticketeras oficiales enlazadas.</p>
-      </div>
-    </section>
-
-    <!-- PÁGINAS DINÁMICAS AGREGADAS POR SUPERUSUARIO -->
-    <div id="custom-pages-container"></div>
-
-    <!-- 14. PANEL SUPERUSUARIO CMS -->
-    <section id="page-admin" class="page-view space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-5 rounded-2xl bg-emerald-950/30 border border-emerald-400/30">
-        <div>
-          <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">Sesión de Superusuario Activa · Supabase Auth</span>
-          <h1 class="font-display text-2xl font-bold mt-0.5">Panel CMS — Achante+58</h1>
-          <p id="superadmin-session-label" class="text-xs text-zinc-300 mt-1"></p>
-        </div>
-        <div class="flex gap-2">
-          <button onclick="resetCmsState()" class="px-3.5 py-2 rounded-xl bg-rose-600/30 hover:bg-rose-600/50 border border-rose-400/40 text-xs font-semibold">Restablecer fábrica</button>
-          <button onclick="navigate('inicio')" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-semibold">Volver a Portada</button>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display text-lg font-bold">1. Identidad del sitio</h2>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div><label class="block text-xs text-zinc-400 mb-1">Marca</label><input id="admin-site-name" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Titular de portada</label><input id="admin-home-heading" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Subtítulo</label><input id="admin-site-subtitle" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-        </div>
-        <button onclick="saveSiteIdentity()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold">Guardar identidad</button>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display text-lg font-bold">2. Páginas: renombrar, ocultar/mostrar o agregar nueva</h2>
-        <div id="admin-pages-list" class="space-y-2"></div>
-        <div class="flex flex-col sm:flex-row gap-2 pt-2">
-          <input id="new-page-title" placeholder="Título de nueva página (ej: Zona VIP)" class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs" />
-          <input id="new-page-body" placeholder="Contenido inicial..." class="flex-1 px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-xs" />
-          <button onclick="addCustomPage()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">+ Agregar página</button>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display text-lg font-bold">3. Carrusel de Portada (archivo o URL)</h2>
-        <div id="admin-slides-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display text-lg font-bold">4. Los Panas del Achante (nombre, handle y seguidores)</h2>
-        <div id="admin-panas-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display text-lg font-bold">5. Empresas Aliadas (renombrar y editar promo)</h2>
-        <div id="admin-sponsors-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-4">
-        <h2 class="font-display text-lg font-bold">6. Estado de los 13 conciertos</h2>
-        <div id="admin-events-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <h2 class="font-display text-lg font-bold">7. Cuentas de Instagram (5)</h2>
-          <div id="admin-ig-list" class="space-y-2"></div>
-        </div>
-        <div class="glass-card rounded-2xl p-5 space-y-3">
-          <h2 class="font-display text-lg font-bold">8. Ticketeras Oficiales (5)</h2>
-          <div id="admin-tk-list" class="space-y-2"></div>
-        </div>
-      </div>
-
-      <div class="glass-card rounded-2xl p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="font-display text-lg font-bold">9. Buzón, estados y respuestas (Supabase inquiries)</h2>
-          <button onclick="loadSupabaseInbox()" class="px-3.5 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold">Actualizar buzón</button>
-        </div>
-        <div id="admin-inbox-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- FOOTER -->
-  <footer class="rodapie-bar border-t border-purple-400/35 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:flex-row py-7 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-purple-100/90">
-      <div class="text-center sm:text-left">
-        <p class="font-display font-bold text-base text-white">ACHANTE<span class="text-purple-300">+58</span></p>
-        <p class="text-purple-200/75 mt-1">© 2026–2027 Achante+58 · Todos los derechos reservados · Hecho en Venezuela para Venezuela.</p>
-      </div>
-      <div class="flex flex-wrap justify-center gap-4">
-        <button onclick="navigate('inicio')" class="hover:text-white transition">Inicio</button>
-        <button onclick="navigate('cartelera')" class="hover:text-white transition">Cartelera</button>
-        <button onclick="navigate('panas')" class="hover:text-white transition">Los Panas</button>
-        <button onclick="navigate('promocionarme')" class="hover:text-white transition">Promociónate</button>
-        <button onclick="navigate('contacto')" class="hover:text-white transition">Contacto</button>
-      </div>
-    </div>
-  </footer>
-
-  <!-- MODAL SUPERUSUARIO -->
-  <div id="admin-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
-    <div class="glass-card rounded-2xl p-6 w-full max-w-sm border border-purple-400/40 space-y-4">
-      <div>
-        <h3 class="font-display text-xl font-bold">Acceso Superusuario</h3>
-        <p class="text-xs text-zinc-400 mt-1">Inicia sesión en Supabase Auth con <strong class="text-purple-300">zzmanuelpp@gmail.com</strong> o <strong class="text-purple-300">achante58vip@gmail.com</strong>.</p>
-      </div>
-      <form onsubmit="submitAdminLogin(event)" class="space-y-3">
-        <input id="admin-email-input" type="email" required placeholder="zzmanuelpp@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm" />
-        <input id="admin-pass-input" type="password" required placeholder="Contraseña de Supabase Auth" class="w-full px-3.5 py-2.5 rounded-xl bg-black/60 border border-white/15 text-sm" />
-        <div class="flex gap-2">
-          <button type="button" onclick="closeAdminModal()" class="flex-1 py-2 rounded-xl border border-white/15 text-xs font-semibold">Cancelar</button>
-          <button type="submit" class="flex-1 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-xs font-semibold">Entrar</button>
-        </div>
-      </form>
-    </div>
+      <button class="menu-item" onclick="nav('inicio')">🏠 Inicio</button>
+      <button class="menu-item" onclick="nav('eventos')">🎟️ Eventos</button>
+      <button class="menu-item" onclick="nav('panas')">🔥 Los Panas del Achante</button>
+      <button class="menu-item" onclick="nav('publicidad')">🏆 Publicidad</button>
+      <button class="menu-item" onclick="nav('novedades')">📸 Novedades</button>
+      <button class="menu-item" onclick="nav('ticketeras')">🎫 Ticketeras Oficiales</button>
+      <button class="menu-item" onclick="nav('auth')">👤 Iniciar sesión / Registrarme</button>
+      <button class="menu-item" onclick="nav('perfil')">🪪 Mi Perfil</button>
+      <button class="menu-item" onclick="nav('quienes')">ℹ️ Quiénes Somos</button>
+      <button class="menu-item" onclick="nav('promo')">📢 Quiero Promocionarme</button>
+      <button class="menu-item" onclick="nav('faq')">❓ Preguntas Frecuentes</button>
+      <button class="menu-item" onclick="nav('contacto')">📞 Contacto</button>
+      <button class="menu-item" onclick="nav('legal')">📜 Términos y Privacidad</button>
+      <button class="btn-primary" style="margin-top:8px;" onclick="nav('admin')">🔒 Iniciar sesión como Administrador</button>
+    </nav>
   </div>
 
-  <!-- MODAL CONTRATAR PANA -->
-  <div id="booking-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[80] hidden items-center justify-center p-4">
-    <div class="glass-card rounded-2xl p-6 w-full max-w-md border border-purple-400/40 space-y-4">
-      <div class="flex items-start justify-between">
-        <div>
-          <span class="text-xs text-purple-300 font-semibold">Solicitud de contratación</span>
-          <h3 id="booking-pana-name" class="font-display text-xl font-bold">Pana</h3>
+  <main>
+    <section id="view-inicio" class="view active">
+      <div class="hero">
+        <img id="hero-img" class="bg" src="" alt="" style="display:none;" />
+        <span class="muted" id="hero-tag">VENEZUELA 2027 · OFICIAL</span>
+        <h1 id="hero-title" style="margin:0;">Achante+58 VIP</h1>
+        <p id="hero-desc" class="muted" style="margin:0;">14 conciertos, 5 ticketeras oficiales, códigos únicos por cédula y los 11 panas.</p>
+        <div class="row">
+          <button class="btn-primary" onclick="nav('eventos')">Ver conciertos</button>
+          <button class="icon-btn" onclick="nav('promo')">Quiero promocionarme</button>
         </div>
-        <button onclick="closeBookingModal()" class="text-zinc-400 hover:text-white">✕</button>
       </div>
-      <form onsubmit="submitBooking(event)" class="space-y-3">
-        <div><label class="block text-xs text-zinc-400 mb-1">Tipo de campaña</label>
-          <select id="booking-type" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm">
-            <option>Mención / Reel promocional</option>
-            <option>Cobertura de concierto en vivo</option>
-            <option>Campaña mensual de marca</option>
+      <h3>Top 5 de la semana</h3>
+      <div id="top5-grid" class="grid"></div>
+    </section>
+
+    <section id="view-eventos" class="view">
+      <h2>Eventos Venezuela 2027 (14)</h2>
+      <div class="row">
+        <input id="q-search" placeholder="Buscar artista o ciudad..." oninput="renderEvents()" />
+        <select id="q-city" onchange="renderEvents()">
+          <option value="">Todas las ciudades</option>
+          <option>Caracas</option>
+          <option>Valencia</option>
+        </select>
+      </div>
+      <div id="events-grid" class="grid"></div>
+    </section>
+
+    <section id="view-panas" class="view">
+      <h2>Los Panas del Achante (11)</h2>
+      <div id="panas-grid" class="grid"></div>
+    </section>
+
+    <section id="view-ticketeras" class="view">
+      <h2>Ticketeras Oficiales (5)</h2>
+      <div id="ticketeras-grid" class="grid"></div>
+    </section>
+
+    <section id="view-promo" class="view">
+      <h2>Contratar / Quiero Promocionarme</h2>
+      <form class="card" onsubmit="submitHire(event)">
+        <div class="field"><label>Nombre</label><input required id="h-name" /></div>
+        <div class="field"><label>Apellido</label><input required id="h-lastname" /></div>
+        <div class="field"><label>Cédula</label><input required id="h-cedula" placeholder="V-12345678" /></div>
+        <div class="field"><label>Teléfono</label><input required id="h-phone" /></div>
+        <div class="field"><label>Dirección</label><input required id="h-address" /></div>
+        <div class="field"><label>A quién deseas contratar</label><select id="h-target"></select></div>
+        <div class="field"><label>Objetivo / Campaña</label><textarea required id="h-campaign"></textarea></div>
+        <div class="field"><label>Presupuesto (USD)</label><input required id="h-budget" type="number" min="50" /></div>
+        <button class="btn-primary" type="submit">Enviar solicitud</button>
+        <p class="muted" id="h-status"></p>
+      </form>
+    </section>
+
+    <section id="view-auth" class="view">
+      <h2>Registro y confirmación por correo (anclado a cédula)</h2>
+      <div class="card">
+        <div class="field"><label>Cédula (1 código VIP único por cédula)</label><input id="auth-cedula" placeholder="V-12345678" /></div>
+        <div class="field"><label>Correo electrónico</label><input id="auth-email" type="email" /></div>
+        <button class="btn-primary" onclick="sendOtp()">Enviar código al correo</button>
+        <div class="field" style="margin-top:12px;"><label>Código recibido en el correo</label><input id="auth-code" placeholder="123456" /></div>
+        <button class="icon-btn" onclick="verifyOtp()">Confirmar y generar mi código VIP</button>
+        <p class="muted" id="auth-msg"></p>
+      </div>
+    </section>
+
+    <section id="view-perfil" class="view">
+      <h2>Mi Perfil</h2>
+      <div class="card" id="perfil-box">Inicia sesión para ver tu cédula y tu código VIP intransferible.</div>
+    </section>
+
+    <section id="view-publicidad" class="view"><h2>Publicidad</h2><div class="card">Paquetes de visibilidad, Top 5 y activaciones con los 11 panas.</div></section>
+    <section id="view-novedades" class="view"><h2>Novedades</h2><div class="card">Actualizaciones de giras, anuncios y cobertura VIP.</div></section>
+    <section id="view-quienes" class="view"><h2>Quiénes Somos</h2><div class="card" id="about-text">Comunidad y directorio VIP de eventos en Venezuela.</div></section>
+    <section id="view-faq" class="view"><h2>Preguntas Frecuentes</h2><div class="card">Cada código de descuento va vinculado a tu cédula y no puede cederse ni reutilizarse.</div></section>
+    <section id="view-contacto" class="view"><h2>Contacto</h2><div class="card">Soporte oficial Achante+58.</div></section>
+    <section id="view-legal" class="view"><h2>Términos y Privacidad</h2><div class="card">Uso personal de códigos promocionales y tratamiento de datos.</div></section>
+
+    <section id="view-admin" class="view">
+      <h2>Panel de Administrador (Supabase)</h2>
+      <div class="card" id="admin-gate">
+        <p class="muted">Acceso exclusivo para <code>zzmanuelpp@gmail.com</code> y <code>achante58vip@gmail.com</code>.</p>
+        <div class="field"><label>Correo</label><input id="adm-email" type="email" placeholder="zzmanuelpp@gmail.com" /></div>
+        <div class="field"><label>Contraseña</label><input id="adm-pass" type="password" /></div>
+        <button class="btn-primary" onclick="adminLogin()">Entrar como Administrador</button>
+      </div>
+      <form class="card" id="admin-cms" style="display:none;" onsubmit="saveCms(event)">
+        <div class="row" style="justify-content:space-between;">
+          <strong id="adm-active-user" class="muted"></strong>
+          <button type="button" class="icon-btn" onclick="adminLogout()">Cerrar sesión</button>
+        </div>
+        <div class="field"><label>Sección</label>
+          <select id="cms-section">
+            <option value="hero_carousel">Portada / Carrusel</option>
+            <option value="top5">Top 5 empresas/paquetes</option>
+            <option value="event_card">Evento</option>
+            <option value="pana_card">Pana del Achante (11)</option>
+            <option value="ticketera">Ticketera oficial (5)</option>
+            <option value="site_config">Colores / Logo / Textos de página</option>
           </select>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div><label class="block text-xs text-zinc-400 mb-1">Presupuesto (USD)</label><input id="booking-budget" required placeholder="300" class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-          <div><label class="block text-xs text-zinc-400 mb-1">Fecha tentativa</label><input id="booking-date" type="date" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm" /></div>
-        </div>
-        <div><label class="block text-xs text-zinc-400 mb-1">Detalles</label><textarea id="booking-notes" rows="3" required class="w-full px-3 py-2 rounded-xl bg-black/60 border border-white/15 text-sm"></textarea></div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 font-semibold text-sm">Enviar solicitud</button>
+        <div class="field"><label>Slot Key único</label><input id="cms-slot" required placeholder="ticketera_1 / ev_shakira_2027 / pana_1" /></div>
+        <div class="field"><label>Título / Nombre</label><input id="cms-title" required /></div>
+        <div class="field"><label>Subtítulo / Fecha / Seguidores / Color hex</label><input id="cms-sub" placeholder="ej: 250 mil seguidores o #8b5cf6" /></div>
+        <div class="field"><label>URL destino (Ticketera / Instagram)</label><input id="cms-url" placeholder="https://..." /></div>
+        <div class="field"><label>Imagen o logo (bucket media)</label><input id="cms-file" type="file" accept="image/*" /></div>
+        <button class="btn-primary" type="submit">Guardar en Supabase</button>
+        <p class="muted" id="cms-status"></p>
       </form>
-    </div>
-  </div>
+    </section>
+  </main>
 
-  <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden max-w-xs px-4 py-3 rounded-xl bg-[#1b0f2e] border border-purple-400/60 text-sm text-white shadow-2xl"></div>
+  <dialog id="ticket-modal">
+    <h3 id="tm-title"></h3>
+    <p class="muted" id="tm-meta"></p>
+    <div class="card" style="margin:10px 0;">
+      <div class="muted">Tu código VIP (anclado a tu cédula)</div>
+      <div class="row" style="margin-top:6px;">
+        <strong id="tm-code"></strong>
+        <button class="icon-btn" onclick="copyTicketCode()">Copiar código</button>
+      </div>
+    </div>
+    <div class="row">
+      <a id="tm-link" class="btn-primary" target="_blank" rel="noopener" style="text-decoration:none;">Ir a la ticketera oficial</a>
+      <button class="icon-btn" onclick="document.getElementById('ticket-modal').close()">Cerrar</button>
+    </div>
+  </dialog>
+
+  <nav class="bottom-nav">
+    <button class="active" data-b="inicio" onclick="nav('inicio')">Inicio</button>
+    <button data-b="eventos" onclick="nav('eventos')">Eventos</button>
+    <button data-b="publicidad" onclick="nav('publicidad')">Top 5</button>
+    <button data-b="panas" onclick="nav('panas')">Los panas</button>
+    <button data-b="ticketeras" onclick="nav('ticketeras')">Tickets</button>
+  </nav>
 
   <script>
     const SUPABASE_URL = "https://dpxwzvbajwyudntplfjw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_b5_BD_uO_hJnXRHuBv4dMQ_mC8gRMyY";
-    const ADMIN_EMAILS = ["zzmanuelpp@gmail.com", "achante58vip@gmail.com"];
+    const ADMINS = ["zzmanuelpp@gmail.com", "achante58vip@gmail.com"];
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const STORAGE_KEY = "achante58_cms_v1";
+    const PANAS_DEFAULT = Array.from({ length: 11 }, (_, i) => ({
+      slot_key: `pana_${i + 1}`,
+      title: `Pana ${i + 1}`,
+      subtitle: "150 mil seguidores · @pana",
+      target_url: "https://instagram.com",
+      image_url: ""
+    }));
 
-    const DEFAULT_STATE = {
-      siteName: "ACHANTE+58",
-      homeHeading: "Tu punto de encuentro VIP en Venezuela",
-      subtitle: "Cada sección tiene su propia página dedicada. Elige a dónde quieres ir.",
-      pages: [
-        { id: "inicio", icon: "🏠", title: "Inicio", visible: true, nav: true },
-        { id: "cartelera", icon: "🎟️", title: "Cartelera Caracas 2027", visible: true, nav: true },
-        { id: "panas", icon: "🔥", title: "Los Panas del Achante", visible: true, nav: true },
-        { id: "empresas", icon: "🏆", title: "Top 5 Empresas Aliadas", visible: true, nav: true },
-        { id: "instagram", icon: "📸", title: "Feed Instagram", visible: true, nav: true },
-        { id: "ticketeras", icon: "🎫", title: "Ticketeras Oficiales", visible: true, nav: true },
-        { id: "auth", icon: "👤", title: "Iniciar sesión / Registrarme", visible: true, nav: false },
-        { id: "perfil", icon: "🪪", title: "Mi Perfil / Mis Códigos", visible: true, nav: false },
-        { id: "quienes", icon: "ℹ️", title: "Quiénes Somos", visible: true, nav: false },
-        { id: "promocionarme", icon: "📢", title: "Quiero Promocionarme", visible: true, nav: false },
-        { id: "faq", icon: "❓", title: "Preguntas Frecuentes", visible: true, nav: false },
-        { id: "contacto", icon: "📞", title: "Contacto", visible: true, nav: false },
-        { id: "terminos", icon: "📜", title: "Términos y Privacidad", visible: true, nav: false }
-      ],
-      customPages: [],
-      heroSlides: [
-        { title: "Rawayana — Regresa a Casa", subtitle: "02–03 ABR 2027 · Estadio Monumental Simón Bolívar, Caracas", badge: "Evento Destacado", img: "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1400&q=80" },
-        { title: "Shakira — Las Mujeres Ya No Lloran Tour", subtitle: "15–17 ENE 2027 · Estadio Monumental, Caracas", badge: "Alta Demanda", img: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=1400&q=80" },
-        { title: "Quevedo — El Baifo Tour", subtitle: "11 JUN 2027 · Campo de Fútbol USB, Caracas", badge: "Preventa Activa", img: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=1400&q=80" }
-      ],
-      ticketeras: [
-        { id: "ticketmundo", name: "Ticketmundo", url: "https://ticketmundo.com", desc: "Boletería líder en conciertos y festivales en Venezuela.", status: "Sincronizada" },
-        { id: "maketicket", name: "Maketicket", url: "https://maketicket.com.ve", desc: "Entradas oficiales para grandes estadios y giras internacionales.", status: "Sincronizada" },
-        { id: "cusica", name: "Cusica", url: "https://cusica.com", desc: "Plataforma de shows, experiencias y música alternativa.", status: "Sincronizada" },
-        { id: "livetickets", name: "Live Tickets", url: "https://livetickets.com.ve", desc: "Venta digital y taquillas autorizadas en Caracas.", status: "Sincronizada" },
-        { id: "goliiive", name: "Goliiive", url: "https://goliiive.com", desc: "Tickets rápidos y control de acceso digital QR.", status: "Sincronizada" }
-      ],
-      events: [
-        { id: "shakira", artist: "Shakira", tour: "Las Mujeres Ya No Lloran Tour", date: "15-17 ENE", venue: "Estadio Monumental", status: "confirmado", ticketera: "ticketmundo", img: "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=800&q=80" },
-        { id: "marc", artist: "Marc Anthony", tour: "The Last Dance Tour", date: "04 FEB", venue: "Estadio Universitario UCV", status: "por_confirmar", ticketera: "maketicket", img: "https://images.unsplash.com/photo-1459749411175-04bf5292ceea?auto=format&fit=crop&w=800&q=80" },
-        { id: "delarose", artist: "De La Rose", tour: "Tu Voyage / Reggaeton Tour", date: "12-13 FEB", venue: "Concha Acústica", status: "por_confirmar", ticketera: "goliiive", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=800&q=80" },
-        { id: "melendi", artist: "Melendi", tour: "Pop Rock Tour", date: "14 FEB", venue: "Campo de Fútbol U.S.B.", status: "por_confirmar", ticketera: "ticketmundo", img: "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=800&q=80" },
-        { id: "mateos", artist: "Miguel Mateos", tour: "Tour 40/45 Años", date: "20 FEB", venue: "Aula Magna (UCV)", status: "por_confirmar", ticketera: "livetickets", img: "https://images.unsplash.com/photo-1464375117522-1311d6a5b81f?auto=format&fit=crop&w=800&q=80" },
-        { id: "cafres", artist: "Los Cafres", tour: "Reggae en Caracas", date: "27 FEB", venue: "Concha Acústica Bello Monte", status: "por_confirmar", ticketera: "cusica", img: "https://images.unsplash.com/photo-1506157786151-b8491531f063?auto=format&fit=crop&w=800&q=80" },
-        { id: "silvestre", artist: "Silvestre Dangond", tour: "El Baile de Todos Tour", date: "13 MAR", venue: "Estadio Monumental Simón Bolívar", status: "por_confirmar", ticketera: "maketicket", img: "https://images.unsplash.com/photo-1429962714451-bb934ecdc4ec?auto=format&fit=crop&w=800&q=80" },
-        { id: "archenemy", artist: "Arch Enemy", tour: "Latin American Tour 2027", date: "01 ABR", venue: "Parque Simón Bolívar", status: "por_confirmar", ticketera: "cusica", img: "https://images.unsplash.com/photo-1524368535928-5b5e00ddc76b?auto=format&fit=crop&w=800&q=80" },
-        { id: "rawayana", artist: "Rawayana", tour: "Regresa a Casa", date: "02-03 ABR", venue: "Estadio Monumental Simón Bolívar", status: "confirmado", ticketera: "ticketmundo", img: "https://images.unsplash.com/photo-1470225620780-dba8ba36b745?auto=format&fit=crop&w=800&q=80" },
-        { id: "jowell", artist: "Jowell & Randy", tour: "Viva el Perreo 360", date: "10 ABR", venue: "Poliedro de Caracas", status: "por_confirmar", ticketera: "goliiive", img: "https://images.unsplash.com/photo-1571266028243-e4733b0f0bb0?auto=format&fit=crop&w=800&q=80" },
-        { id: "turizo", artist: "Manuel Turizo", tour: "Apambichao Tour", date: "22-23 MAY", venue: "USB", status: "por_confirmar", ticketera: "livetickets", img: "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?auto=format&fit=crop&w=800&q=80" },
-        { id: "quevedo", artist: "Quevedo", tour: "El Baifo Tour", date: "11 JUN", venue: "Campo de Fútbol USB", status: "confirmado", ticketera: "ticketmundo", img: "https://images.unsplash.com/photo-1540039155733-5bb30b53aa14?auto=format&fit=crop&w=800&q=80" },
-        { id: "luismiguel", artist: "Luis Miguel", tour: "Gira Internacional 2027", date: "06 NOV", venue: "Estadio Monumental Simón Bolívar", status: "por_confirmar", ticketera: "maketicket", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=800&q=80" }
-      ],
-      sponsors: [
-        { name: "Café Ávila", cat: "Gastronomía", promo: "2x1 antes de cada show mostrando tu código Achante+58.", img: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=700&q=80" },
-        { name: "Bistro Altamira", cat: "Restaurante", promo: "15% de descuento en la previa y after-concert.", img: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=700&q=80" },
-        { name: "Urban Wear CCS", cat: "Moda", promo: "Colección Festival 2027 con envíos a toda Venezuela.", img: "https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=700&q=80" },
-        { name: "AudioPro VE", cat: "Tecnología", promo: "Audífonos y accesorios con garantía y envío gratis.", img: "https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=700&q=80" },
-        { name: "Studio Móvil 58", cat: "Transporte VIP", promo: "Traslado ida y vuelta seguro hacia los estadios.", img: "https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?auto=format&fit=crop&w=700&q=80" }
-      ],
-      instagramAccounts: [
-        { handle: "@achante58", caption: "Cartelera oficial Caracas 2027 y códigos VIP semanales.", img: "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=600&q=80" },
-        { handle: "@achante58.live", caption: "Cobertura minuto a minuto desde el estadio y backstage.", img: "https://images.unsplash.com/photo-1470229722913-7c0e2dbbafd3?auto=format&fit=crop&w=600&q=80" },
-        { handle: "@panasdelachante", caption: "Los 11 creadores moviendo la previa en toda Caracas.", img: "https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=600&q=80" },
-        { handle: "@movidacaracas", caption: "After-parties, previas y rutas de concierto cada finde.", img: "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80" },
-        { handle: "@zonavip.ve", caption: "Alianzas y beneficios exclusivos para usuarios verificados.", img: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=600&q=80" }
-      ],
-      panas: [
-        { id: "pana_01", name: "Camila Rivas", handle: "@camirivas.ccs", followers: "120K", platform: "Instagram", genre: "Pop / Urbano", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_02", name: "Diego Morales", handle: "@diegomoralesve", followers: "245K", platform: "TikTok", genre: "Reggaetón", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_03", name: "Valeria Soto", handle: "@valesoto.live", followers: "88K", platform: "Instagram", genre: "Festivales", img: "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_04", name: "Andrés Peña", handle: "@andrespenac", followers: "64K", platform: "YouTube", genre: "Rock / Indie", img: "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_05", name: "Sofía Herrera", handle: "@sofiherrera58", followers: "310K", platform: "TikTok", genre: "Lifestyle / VIP", img: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_06", name: "Gabriel Díaz", handle: "@gabodiaz.ccs", followers: "95K", platform: "Instagram", genre: "Urbano", img: "https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_07", name: "Lucía Méndez", handle: "@luciamendez.ve", followers: "142K", platform: "Instagram", genre: "Pop / Cultura", img: "https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_08", name: "Mateo Silva", handle: "@mateosilva.dj", followers: "178K", platform: "TikTok", genre: "Electrónica", img: "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_09", name: "Isabella Cruz", handle: "@isacruz58", followers: "204K", platform: "Instagram", genre: "Moda / Shows", img: "https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_10", name: "Sebastián Gil", handle: "@sebasgil.live", followers: "156K", platform: "TikTok", genre: "Humor / Previa", img: "https://images.unsplash.com/photo-1492562080023-ab3db95bfbce?auto=format&fit=crop&w=500&q=80" },
-        { id: "pana_11", name: "Daniela Torres", handle: "@danitorres.ve", followers: "112K", platform: "Instagram", genre: "Salsa / Pop", img: "https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?auto=format&fit=crop&w=500&q=80" }
-      ]
-    };
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
-        return Object.assign(structuredClone(DEFAULT_STATE), JSON.parse(raw));
-      } catch {
-        return structuredClone(DEFAULT_STATE);
-      }
-    }
-    function saveState() {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
-    }
-    function resetCmsState() {
-      localStorage.removeItem(STORAGE_KEY);
-      state = structuredClone(DEFAULT_STATE);
-      renderAll();
-      renderAdminPanel();
-      showToast("CMS restablecido a valores de fábrica.");
-    }
-
-    let state = loadState();
-    let currentHero = 0;
-    let currentFilter = "all";
-    let currentUser = null;
-    let superAdminEmail = null;
-    let pendingRegUser = null;
-    let generatedOtp = "";
-    const myCodes = [];
-
-    const faqs = [
-      { q: "¿Cómo genero un código de descuento?", a: "Regístrate con tus datos, verifica el código de 6 dígitos que enviamos a tu correo y haz clic en 'Generar código' en cualquier concierto confirmado." },
-      { q: "¿Otra persona puede usar mi código en la ticketera?", a: "No. Cada código está vinculado exclusivamente a tu cédula." },
-      { q: "¿Achante+58 vende entradas directamente?", a: "No. Siempre te redirigimos a las 5 ticketeras oficiales." }
+    const TICKETERAS_DEFAULT = [
+      { slot_key: "ticketera_1", title: "Ticketera Oficial 1", subtitle: "Conciertos Caracas", target_url: "" },
+      { slot_key: "ticketera_2", title: "Ticketera Oficial 2", subtitle: "Giras internacionales", target_url: "" },
+      { slot_key: "ticketera_3", title: "Ticketera Oficial 3", subtitle: "Estadios y arenas", target_url: "" },
+      { slot_key: "ticketera_4", title: "Ticketera Oficial 4", subtitle: "Valencia y occidente", target_url: "" },
+      { slot_key: "ticketera_5", title: "Ticketera Oficial 5", subtitle: "Eventos especiales", target_url: "" }
     ];
 
-    const escapeHtml = (s) => String(s || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+    const EVENTS_DEFAULT = [
+      { slot_key: "ev_shakira_2027", title: "Shakira — Las Mujeres Ya No Lloran Tour", subtitle: "Caracas · 15–17 ene 2027 (Estadio Monumental)", ticketera_key: "ticketera_1", target_url: "" },
+      { slot_key: "ev_delarose_2027", title: "De La Rose — Tu Voyage / Reggaetón Tour", subtitle: "Caracas / Valencia · 12–13 feb 2027", ticketera_key: "ticketera_2", target_url: "" },
+      { slot_key: "ev_melendi_2027", title: "Melendi — Pop Rock Tour", subtitle: "Caracas · 14 feb 2027 (Campo de Fútbol USB)", ticketera_key: "ticketera_3", target_url: "" },
+      { slot_key: "ev_chyno_nacho_2027", title: "Chyno y Nacho — En Vivo Tour", subtitle: "Valencia · 14 feb 2027 (Wynwood Park)", ticketera_key: "ticketera_4", target_url: "" },
+      { slot_key: "ev_miguel_mateos_2027", title: "Miguel Mateos — Rock en Español 40 Años", subtitle: "Caracas · 20 feb 2027 (Aula Magna UCV)", ticketera_key: "ticketera_5", target_url: "" },
+      { slot_key: "ev_los_cafres_2027", title: "Los Cafres — Reggae en Caracas", subtitle: "Caracas · 27 feb 2027 (Concha Acústica)", ticketera_key: "ticketera_1", target_url: "" },
+      { slot_key: "ev_marc_anthony_2027", title: "Marc Anthony — The Last Dance Tour", subtitle: "Caracas · 04 mar 2027 (Estadio Monumental UCV)", ticketera_key: "ticketera_2", target_url: "" },
+      { slot_key: "ev_silvestre_2027", title: "Silvestre Dangond — El Baile de Todos Tour", subtitle: "Caracas · 13 mar 2027 (Monumental Simón Bolívar)", ticketera_key: "ticketera_3", target_url: "" },
+      { slot_key: "ev_arch_enemy_2027", title: "Arch Enemy — Latin American Tour 2027", subtitle: "Caracas · 01 abr 2027 (La Carlota)", ticketera_key: "ticketera_4", target_url: "" },
+      { slot_key: "ev_rawayana_2027", title: "Rawayana — Regresa a Casa", subtitle: "Caracas · 02–03 abr 2027 (Monumental Simón Bolívar)", ticketera_key: "ticketera_5", target_url: "" },
+      { slot_key: "ev_turizo_2027", title: "Manuel Turizo — Apambichao Tour", subtitle: "Caracas / Valencia · 22–23 may 2027", ticketera_key: "ticketera_1", target_url: "" },
+      { slot_key: "ev_quevedo_2027", title: "Quevedo — El Baño Tour", subtitle: "Caracas · 11 jun 2027 (Campo de Fútbol USB)", ticketera_key: "ticketera_2", target_url: "" },
+      { slot_key: "ev_jowell_randy_2027", title: "Jowell & Randy — Vivo el Perreo 360", subtitle: "Caracas · 10 oct 2027 (Poliedro de Caracas)", ticketera_key: "ticketera_3", target_url: "" },
+      { slot_key: "ev_luis_miguel_2027", title: "Luis Miguel — Gira Internacional 2027", subtitle: "Caracas · 06 nov 2027 (Monumental Simón Bolívar)", ticketera_key: "ticketera_4", target_url: "" }
+    ];
 
-    /* SUPABASE INQUIRIES + NOTIFY-INQUIRY */
-    async function sendInquiryToSupabase(payload, submitBtn) {
-      if (submitBtn) submitBtn.disabled = true;
-      try {
-        const { error: dbErr } = await sb.from("inquiries").insert(payload);
-        if (dbErr) {
-          showToast("Error al guardar en Supabase: " + dbErr.message);
-          return false;
-        }
-        const { data: fnData, error: fnErr } = await sb.functions.invoke("notify-inquiry", { body: payload });
-        if (fnErr || fnData?.ok === false) {
-          showToast("Guardado en buzón, pero falló el aviso por correo.");
-          return true;
-        }
-        showToast("Solicitud enviada y notificada por correo.");
-        return true;
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
-      }
+    let state = {
+      top5: [],
+      events: EVENTS_DEFAULT,
+      panas: PANAS_DEFAULT,
+      ticketeras: TICKETERAS_DEFAULT,
+      userCedula: localStorage.getItem("achante_cedula") || "",
+      userEmail: localStorage.getItem("achante_email") || ""
+    };
+
+    setTimeout(() => document.getElementById("splash").classList.add("done"), 2500);
+
+    function toggleDrawer(open) { document.getElementById("drawer").classList.toggle("open", open); }
+    function nav(route) { toggleDrawer(false); openRoute(route); }
+    function openRoute(route) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      (document.getElementById(`view-${route}`) || document.getElementById("view-inicio")).classList.add("active");
+      document.querySelectorAll(".bottom-nav button").forEach(b => b.classList.toggle("active", b.dataset.b === route));
+      renderProfile();
     }
 
-    async function isAuthorizedSuperAdmin(email) {
-      const normalized = String(email || "").trim().toLowerCase();
-      if (!ADMIN_EMAILS.includes(normalized)) return false;
-      const { data, error } = await sb.from("admin_users").select("email").eq("email", normalized).maybeSingle();
-      if (error) return true;
-      return Boolean(data?.email);
-    }
-
-    async function loadSupabaseInbox() {
-      const box = document.getElementById("admin-inbox-list");
-      if (!box) return;
-      const { data, error } = await sb.from("inquiries").select("*").order("created_at", { ascending: false }).limit(30);
-      if (error) {
-        box.innerHTML = `<p class="text-zinc-400">No se pudo leer el buzón (inicia sesión como superusuario o revisa RLS): ${escapeHtml(error.message)}</p>`;
-        return;
-      }
-      box.innerHTML = (data || []).map(x => {
-        const replyText = escapeHtml(x.details?.admin_reply || "");
-        const statusVal = x.status || "pendiente";
-        return `
-          <div class="p-3.5 rounded-xl bg-black/40 border border-white/10 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="font-bold text-purple-300">${escapeHtml(x.kind)} · ${escapeHtml(x.target_name || "")}</span>
-              <span class="px-2 py-0.5 rounded bg-white/10 text-[10px] uppercase">${escapeHtml(statusVal)}</span>
-            </div>
-            <div class="text-zinc-300">${escapeHtml(x.sender_name || "")} · ${escapeHtml(x.sender_email || "")}</div>
-            ${x.details?.notes ? `<div class="text-zinc-400">${escapeHtml(x.details.notes)}</div>` : ""}
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-              <select id="status-${x.id}" class="px-2 py-1.5 rounded-lg bg-black/70 border border-white/15 text-xs">
-                <option value="pendiente" ${statusVal === "pendiente" ? "selected" : ""}>pendiente</option>
-                <option value="respondido" ${statusVal === "respondido" ? "selected" : ""}>respondido</option>
-                <option value="cerrado" ${statusVal === "cerrado" ? "selected" : ""}>cerrado</option>
-              </select>
-              <input id="reply-${x.id}" value="${replyText}" placeholder="Respuesta o nota..." class="sm:col-span-2 px-2.5 py-1.5 rounded-lg bg-black/70 border border-white/15 text-xs" />
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button onclick="saveInquiryReply('${x.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-[11px] font-semibold">Guardar respuesta</button>
-              <button onclick="resendInquiryNotification('${x.id}')" class="px-3 py-1.5 rounded-lg bg-purple-600/80 hover:bg-purple-500 text-[11px] font-semibold">Reenviar aviso correo</button>
-            </div>
-          </div>`;
-      }).join("") || `<p class="text-zinc-400">Sin solicitudes aún.</p>`;
-    }
-
-    async function saveInquiryReply(id) {
-      const statusEl = document.getElementById("status-" + id);
-      const replyEl = document.getElementById("reply-" + id);
-      const { data: current } = await sb.from("inquiries").select("details").eq("id", id).maybeSingle();
-      const nextDetails = Object.assign({}, current?.details || {}, {
-        admin_reply: replyEl?.value.trim() || "",
-        replied_by: superAdminEmail || "superusuario",
-        replied_at: new Date().toISOString()
-      });
-      const { error } = await sb.from("inquiries").update({
-        status: statusEl?.value || "respondido",
-        details: nextDetails
-      }).eq("id", id);
-      if (error) { showToast("Error al guardar: " + error.message); return; }
-      showToast("Respuesta y estado guardados.");
-      loadSupabaseInbox();
-    }
-
-    async function resendInquiryNotification(id) {
-      const { data, error } = await sb.from("inquiries").select("*").eq("id", id).maybeSingle();
-      if (error || !data) { showToast("No se encontró la solicitud."); return; }
-      const { data: fnData, error: fnErr } = await sb.functions.invoke("notify-inquiry", { body: data });
-      if (fnErr || fnData?.ok === false) { showToast("Falló el reenvío de correo."); return; }
-      showToast("Aviso por correo reenviado.");
-    }
-
-    /* SPLASH SCREEN */
-    (function runSplash() {
-      const phrase = "Cargando tu achante VIP";
-      const textEl = document.getElementById("splash-text");
-      const cursor = document.getElementById("splash-cursor");
-      const dotsWrap = document.getElementById("splash-dots");
-      const dots = [document.getElementById("dot-1"), document.getElementById("dot-2"), document.getElementById("dot-3")];
-      const bar = document.getElementById("splash-progress");
-      const splash = document.getElementById("splash-screen");
-
-      let i = 0;
-      const typer = setInterval(() => {
-        textEl.textContent += phrase[i];
-        i++;
-        bar.style.width = Math.round((i / phrase.length) * 50) + "%";
-        if (i >= phrase.length) {
-          clearInterval(typer);
-          cursor.style.display = "none";
-          dotsWrap.classList.remove("opacity-0");
-          let step = 0;
-          const totalSteps = 9;
-          const dotTimer = setInterval(() => {
-            dots.forEach(d => d.classList.remove("active"));
-            dots[step % 3].classList.add("active");
-            step++;
-            bar.style.width = Math.min(100, 50 + Math.round((step / totalSteps) * 50)) + "%";
-            if (step >= totalSteps) {
-              clearInterval(dotTimer);
-              setTimeout(() => {
-                splash.classList.add("fade-out");
-                setTimeout(() => { splash.style.display = "none"; }, 850);
-              }, 150);
-            }
-          }, 260);
-        }
-      }, 90);
-    })();
-
-    function navigate(pageId) {
-      toggleDrawer(false);
-      if (pageId === "admin" && !superAdminEmail) {
-        openAdminModal();
-        return;
-      }
-      document.querySelectorAll(".page-view").forEach(p => p.classList.remove("active"));
-      const target = document.getElementById("page-" + pageId);
-      if (target) target.classList.add("active");
-      if (pageId === "perfil") renderProfile();
-      if (pageId === "admin") {
-        document.getElementById("superadmin-session-label").textContent = `Superusuario: ${superAdminEmail}`;
-        loadSupabaseInbox();
-      }
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-    function toggleDrawer(open) {
-      document.getElementById("drawer").classList.toggle("translate-x-full", !open);
-      document.getElementById("drawer-overlay").classList.toggle("hidden", !open);
-    }
-
-    function renderNavigation() {
-      document.getElementById("site-brand-display").innerHTML = `<span class="splash-chrome">${state.siteName}</span>`;
-      document.getElementById("home-heading-display").textContent = state.homeHeading;
-      document.getElementById("site-subtitle-display").textContent = state.subtitle;
-
-      const visiblePages = state.pages.filter(p => p.visible);
-      document.getElementById("top-nav").innerHTML = visiblePages.filter(p => p.nav).map(p =>
-        `<button onclick="navigate('${p.id}')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">${p.title}</button>`
-      ).join("") + state.customPages.map(cp =>
-        `<button onclick="navigate('custom-${cp.id}')" class="px-3 py-1.5 rounded-lg hover:bg-white/10 transition">${cp.title}</button>`
-      ).join("");
-
-      document.getElementById("drawer-links").innerHTML = visiblePages.map(p =>
-        `<button onclick="navigate('${p.id}')" class="text-left px-3 py-2.5 rounded-xl hover:bg-purple-500/15 transition">${p.icon} ${p.title}</button>`
-      ).join("") + state.customPages.map(cp =>
-        `<button onclick="navigate('custom-${cp.id}')" class="text-left px-3 py-2.5 rounded-xl hover:bg-purple-500/15 transition">✨ ${cp.title}</button>`
-      ).join("");
-
-      document.querySelectorAll("[data-title-ref]").forEach(el => {
-        const ref = state.pages.find(p => p.id === el.dataset.titleRef);
-        if (ref) el.textContent = ref.title;
-      });
-
-      document.getElementById("custom-pages-container").innerHTML = state.customPages.map(cp => `
-        <section id="page-custom-${cp.id}" class="page-view space-y-6">
-          <div class="max-w-4xl mx-auto glass-card rounded-3xl p-6 sm:p-10 border border-purple-400/30 space-y-4">
-            <span class="text-xs font-semibold uppercase tracking-widest text-purple-300">Sección personalizada</span>
-            <h1 class="font-display text-3xl sm:text-4xl font-bold">${cp.title}</h1>
-            <p class="text-zinc-300 leading-relaxed">${cp.body}</p>
-          </div>
-        </section>`
-      ).join("");
-    }
-
-    function renderHero() {
-      document.getElementById("hero-slides").innerHTML = state.heroSlides.map((s, idx) => `
-        <div class="absolute inset-0 transition-opacity duration-700 ${idx === currentHero ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"}">
-          <img src="${s.img}" alt="${s.title}" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-          <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/65 to-purple-950/35"></div>
-          <div class="absolute bottom-10 left-6 right-6 sm:left-10 max-w-2xl">
-            <span class="inline-block px-3 py-1 rounded-full bg-purple-600/85 border border-purple-300/40 text-xs font-semibold mb-3">${s.badge}</span>
-            <h1 class="font-display text-2xl sm:text-5xl font-bold leading-tight text-white">${s.title}</h1>
-            <p class="text-sm sm:text-base text-zinc-200 mt-2">${s.subtitle}</p>
-            <button onclick="navigate('cartelera')" class="mt-4 px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-xs sm:text-sm font-semibold hover:opacity-95 transition">Ver cartelera completa →</button>
-          </div>
-        </div>`).join("");
-      document.getElementById("hero-dots").innerHTML = state.heroSlides.map((_, idx) =>
-        `<button onclick="currentHero=${idx}; renderHero();" class="h-2 rounded-full transition-all ${idx === currentHero ? "w-7 bg-purple-400" : "w-2 bg-white/40"}"></button>`
-      ).join("");
-    }
-    function moveHeroSlide(d) { currentHero = (currentHero + d + state.heroSlides.length) % state.heroSlides.length; renderHero(); }
-    setInterval(() => moveHeroSlide(1), 5500);
-
-    function renderEvents() {
-      const list = state.events.filter(e => currentFilter === "all" || e.status === currentFilter);
-      document.getElementById("events-grid").innerHTML = list.map(ev => {
-        const tk = state.ticketeras.find(t => t.id === ev.ticketera) || state.ticketeras[0];
-        const confirmed = ev.status === "confirmado";
-        return `
-          <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
-            <div class="relative h-44 bg-gradient-to-br from-purple-950 to-black overflow-hidden">
-              <img src="${ev.img}" alt="${ev.artist}" onerror="this.style.display='none'" class="w-full h-full object-cover" />
-              <div class="absolute inset-0 bg-gradient-to-t from-[#0e0d14] via-transparent to-transparent"></div>
-              <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold backdrop-blur-md border ${confirmed ? "bg-emerald-950/75 text-emerald-300 border-emerald-400/40" : "bg-purple-950/75 text-purple-200 border-purple-400/40"}">${ev.date} · ${confirmed ? "Confirmado" : "Por confirmar"}</span>
-            </div>
-            <div class="p-4 flex flex-col flex-1 gap-1.5">
-              <h3 class="font-display text-lg font-bold text-white">${ev.artist}</h3>
-              <p class="text-xs text-purple-300 font-medium">${ev.tour}</p>
-              <p class="text-xs text-zinc-400">📍 ${ev.venue}, Caracas</p>
-              <div class="mt-auto pt-3 flex flex-col sm:flex-row gap-2">
-                <button onclick="generateCode('${ev.id}')" class="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-xs font-semibold">Generar código</button>
-                <a href="${tk.url}" target="_blank" rel="noopener noreferrer" class="flex-1 py-2 px-3 rounded-xl border border-purple-400/40 hover:bg-purple-500/20 text-purple-100 text-xs font-semibold text-center">Ir a Ticketera ↗</a>
-              </div>
-            </div>
-          </article>`;
-      }).join("");
-    }
-    function filterEvents(f) {
-      currentFilter = f;
-      ["all", "confirmado", "por_confirmar"].forEach(k => {
-        document.getElementById("flt-" + k).className = `px-3.5 py-1.5 rounded-full text-xs font-semibold transition ${k === f ? "bg-purple-600 text-white border border-purple-400/50" : "bg-white/5 text-zinc-300 border border-white/10"}`;
-      });
-      renderEvents();
-    }
-
-    function renderSponsors() {
-      document.getElementById("sponsors-grid").innerHTML = state.sponsors.map(s => `
-        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
-          <div class="h-40 bg-purple-950/40 overflow-hidden"><img src="${s.img}" alt="${s.name}" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>
-          <div class="p-5 flex-1">
-            <span class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">${s.cat}</span>
-            <h3 class="font-display font-bold text-xl mt-1">${s.name}</h3>
-            <p class="text-sm text-zinc-400 mt-1.5">${s.promo}</p>
-          </div>
-        </div>`).join("");
-    }
-
-    function renderInstagram() {
-      document.getElementById("instagram-grid").innerHTML = state.instagramAccounts.map(ig => `
-        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
-          <div class="h-48 bg-purple-950/40 overflow-hidden"><img src="${ig.img}" alt="${ig.handle}" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>
-          <div class="p-4 flex flex-col flex-1 gap-1.5">
-            <strong class="text-sm text-pink-300">${ig.handle}</strong>
-            <p class="text-xs text-zinc-400 flex-1">${ig.caption}</p>
-            <a href="https://instagram.com/${ig.handle.replace('@','')}" target="_blank" rel="noopener noreferrer" class="mt-2 text-xs font-semibold text-white bg-white/10 hover:bg-purple-600/70 py-2 rounded-xl text-center transition">Ver en Instagram ↗</a>
-          </div>
-        </div>`).join("");
-    }
-
-    function renderTicketeras() {
-      document.getElementById("ticketeras-grid").innerHTML = state.ticketeras.map(t => `
-        <div class="glass-card rounded-2xl p-5 flex flex-col gap-3">
-          <div class="flex items-center justify-between"><h3 class="font-display font-bold text-lg">${t.name}</h3><span class="text-[10px] px-2.5 py-0.5 rounded-full bg-emerald-950/80 text-emerald-300 border border-emerald-400/30">${t.status}</span></div>
-          <p class="text-xs text-zinc-400 flex-1">${t.desc}</p>
-          <a href="${t.url}" target="_blank" rel="noopener noreferrer" class="py-2 rounded-xl border border-purple-400/40 hover:bg-purple-500/20 text-xs font-semibold text-center transition">Abrir sitio oficial ↗</a>
-        </div>`).join("");
-    }
-
-    function renderPanas() {
-      document.getElementById("panas-grid").innerHTML = state.panas.map((p, i) => `
-        <div class="glass-card rounded-2xl overflow-hidden flex flex-col">
-          <div class="h-52 bg-purple-950/40 overflow-hidden"><img src="${p.img}" alt="${p.name}" onerror="this.style.display='none'" class="w-full h-full object-cover" /></div>
-          <div class="p-4 flex flex-col flex-1 gap-1">
-            <div class="flex items-center justify-between"><span class="text-[10px] uppercase tracking-wider text-purple-300 font-semibold">${p.platform} · ${p.followers}</span><span class="text-[10px] text-zinc-500">${p.id}</span></div>
-            <h3 class="font-display font-bold text-base">${p.name}</h3>
-            <p class="text-xs text-zinc-400">${p.handle} · ${p.genre}</p>
-            <button onclick="openBookingModal(${i})" class="mt-3 w-full py-2 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-xs font-semibold">Contratar</button>
-          </div>
-        </div>`).join("");
-    }
-
-    function renderFaqs() {
-      document.getElementById("faq-list").innerHTML = faqs.map(f => `
-        <div class="faq-item glass-card rounded-2xl overflow-hidden">
-          <button onclick="this.parentElement.classList.toggle('open')" class="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm"><span>${f.q}</span><span class="faq-icon text-purple-300 text-lg transition-transform">+</span></button>
-          <div class="faq-answer px-5 pb-4 text-xs sm:text-sm text-zinc-400 leading-relaxed">${f.a}</div>
-        </div>`).join("");
+    function resolveTicketUrl(ev) {
+      if (ev.target_url && ev.target_url.startsWith("http")) return ev.target_url;
+      const match = state.ticketeras.find(t => t.slot_key === ev.ticketera_key);
+      return match?.target_url && match.target_url.startsWith("http") ? match.target_url : "#";
     }
 
     function renderAll() {
-      renderNavigation();
-      renderHero();
+      document.getElementById("top5-grid").innerHTML = (state.top5.length ? state.top5 : state.events.slice(0, 5))
+        .map((x, idx) => `<div class="card">${x.image_url ? `<img src="${x.image_url}" alt="${x.title}">` : ""}<strong>#${idx + 1} ${x.title}</strong><div class="muted">${x.subtitle || ""}</div></div>`).join("");
+
       renderEvents();
-      renderSponsors();
-      renderInstagram();
-      renderTicketeras();
-      renderPanas();
-      renderFaqs();
+
+      document.getElementById("panas-grid").innerHTML = state.panas.map(p => `
+        <div class="card">
+          ${p.image_url ? `<img src="${p.image_url}" alt="${p.title}">` : ""}
+          <strong>${p.title}</strong>
+          <div class="muted">${p.subtitle || ""}</div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn-primary" onclick="preselectHire('${p.title.replace(/'/g, "\\'")}')">Contratar</button>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("ticketeras-grid").innerHTML = state.ticketeras.map(t => `
+        <div class="card">
+          ${t.image_url ? `<img src="${t.image_url}" alt="${t.title}">` : ""}
+          <strong>${t.title}</strong>
+          <div class="muted">${t.subtitle || ""}</div>
+          <a class="icon-btn" style="display:inline-block;margin-top:8px;text-decoration:none;text-align:center;" href="${t.target_url || "#"}" target="_blank" rel="noopener">Abrir ticketera</a>
+        </div>
+      `).join("");
+
+      const sel = document.getElementById("h-target");
+      sel.innerHTML = `<option value="Equipo completo (11 panas)">Equipo completo (11 panas)</option>` +
+        state.panas.map(p => `<option value="${p.title}">${p.title}</option>`).join("");
     }
 
-    function generateCode(eventId) {
-      if (!currentUser) { showToast("Inicia sesión para generar tu código."); navigate("auth"); return; }
-      const ev = state.events.find(e => e.id === eventId);
-      if (ev.status !== "confirmado") { showToast(`${ev.artist} aún está por confirmar.`); return; }
-      const existing = myCodes.find(c => c.eventId === eventId);
-      if (existing) { showToast(`Ya tienes tu código: ${existing.code}`); navigate("perfil"); return; }
-      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
-      const ciNum = currentUser.ci.replace(/\D/g, "").slice(-3) || "058";
-      const code = `ACHANTE58-${ev.artist.substring(0, 3).toUpperCase()}-${ciNum}${rand}`;
-      const tk = state.ticketeras.find(t => t.id === ev.ticketera) || state.ticketeras[0];
-      myCodes.unshift({ eventId, artist: ev.artist, code, ci: currentUser.ci, ticketera: tk.name, url: tk.url });
-      showToast(`Código generado: ${code}`);
+    function renderEvents() {
+      const q = (document.getElementById("q-search")?.value || "").toLowerCase();
+      const city = (document.getElementById("q-city")?.value || "").toLowerCase();
+      const list = state.events.filter(e =>
+        (!q || e.title.toLowerCase().includes(q) || (e.subtitle || "").toLowerCase().includes(q)) &&
+        (!city || (e.subtitle || "").toLowerCase().includes(city))
+      );
+      document.getElementById("events-grid").innerHTML = list.map(e => `
+        <div class="card">
+          ${e.image_url ? `<img src="${e.image_url}" alt="${e.title}">` : ""}
+          <strong>${e.title}</strong>
+          <div class="muted">${e.subtitle || ""}</div>
+          <button class="btn-primary" style="margin-top:8px;" onclick='openTicket(${JSON.stringify(e)})'>Obtener código VIP</button>
+        </div>
+      `).join("");
+    }
+
+    function openTicket(ev) {
+      if (!state.userCedula) {
+        alert("Primero regístrate y confirma tu correo con tu cédula para generar tu código VIP único.");
+        return openRoute("auth");
+      }
+      const cleanCed = state.userCedula.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+      const code = `VIP-${cleanCed}-${ev.slot_key.toUpperCase()}`;
+      document.getElementById("tm-title").textContent = ev.title;
+      document.getElementById("tm-meta").textContent = `${ev.subtitle || ""} · Vinculado a cédula ${state.userCedula}`;
+      document.getElementById("tm-code").textContent = code;
+      document.getElementById("tm-link").href = resolveTicketUrl(ev);
+      document.getElementById("ticket-modal").showModal();
+    }
+
+    function copyTicketCode() {
+      navigator.clipboard?.writeText(document.getElementById("tm-code").textContent);
+      alert("Código copiado. Pégalo en la ticketera oficial.");
+    }
+
+    function preselectHire(name) {
+      openRoute("promo");
+      document.getElementById("h-target").value = name;
+    }
+
+    function submitHire(e) {
+      e.preventDefault();
+      document.getElementById("h-status").textContent =
+        `Solicitud registrada para ${document.getElementById("h-target").value} (Cédula ${document.getElementById("h-cedula").value}, Presupuesto $${document.getElementById("h-budget").value}).`;
+    }
+
+    async function sendOtp() {
+      const cedula = document.getElementById("auth-cedula").value.trim();
+      const email = document.getElementById("auth-email").value.trim();
+      if (!cedula || !email) return;
+      localStorage.setItem("achante_pending_cedula", cedula);
+      const { error } = await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } });
+      document.getElementById("auth-msg").textContent = error ? error.message : "Código enviado a tu correo. Revisa bandeja o spam.";
+    }
+
+    async function verifyOtp() {
+      const email = document.getElementById("auth-email").value.trim();
+      const token = document.getElementById("auth-code").value.trim();
+      const cedula = localStorage.getItem("achante_pending_cedula") || document.getElementById("auth-cedula").value.trim();
+      const { error } = await sb.auth.verifyOtp({ email, token, type: "email" });
+      if (error) return (document.getElementById("auth-msg").textContent = error.message);
+      state.userCedula = cedula;
+      state.userEmail = email;
+      localStorage.setItem("achante_cedula", cedula);
+      localStorage.setItem("achante_email", email);
+      document.getElementById("auth-msg").textContent = "Correo confirmado y cédula vinculada.";
+      openRoute("perfil");
     }
 
     function renderProfile() {
-      const box = document.getElementById("profile-container");
-      if (!currentUser) {
-        box.innerHTML = `<div class="max-w-lg mx-auto glass-card rounded-3xl p-8 text-center space-y-4"><h1 class="font-display text-2xl font-bold">Mi Perfil y Mis Códigos</h1><p class="text-sm text-zinc-400">Inicia sesión para ver tus datos y códigos únicos.</p><button onclick="navigate('auth')" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-purple-500 text-sm font-semibold">Ir a Iniciar sesión</button></div>`;
-        return;
-      }
-      box.innerHTML = `
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div class="glass-card rounded-3xl p-6 border border-purple-400/35 space-y-4">
-            <div class="flex flex-col items-center text-center gap-3">
-              <img src="${currentUser.avatar}" class="w-24 h-24 rounded-full object-cover border-2 border-purple-400" />
-              <div><h2 class="font-display text-xl font-bold">${currentUser.name} ${currentUser.last}</h2><p class="text-xs text-purple-300">${currentUser.email} · <span class="text-emerald-300">Verificado ✓</span></p></div>
-              <label class="text-xs font-semibold px-3 py-1.5 rounded-lg bg-white/10 cursor-pointer">Cambiar foto <input type="file" accept="image/*" class="hidden" onchange="uploadAvatar(event)" /></label>
-            </div>
-            <div class="space-y-2 text-xs pt-3 border-t border-white/10">
-              <div class="p-2.5 rounded-xl bg-black/40 flex justify-between"><span class="text-zinc-400">Cédula</span><strong>${currentUser.ci}</strong></div>
-              <div class="p-2.5 rounded-xl bg-black/40 flex justify-between"><span class="text-zinc-400">Teléfono</span><strong>${currentUser.phone}</strong></div>
-              <div class="p-2.5 rounded-xl bg-black/40"><span class="text-zinc-400 block">Dirección</span><strong>${currentUser.address}</strong></div>
-            </div>
-            <button onclick="logout()" class="w-full py-2 rounded-xl border border-white/15 text-xs font-semibold hover:bg-white/10">Cerrar sesión</button>
-          </div>
-          <div class="lg:col-span-2 glass-card rounded-3xl p-6 space-y-4">
-            <h2 class="font-display text-2xl font-bold">Mis Códigos Únicos (${myCodes.length})</h2>
-            ${myCodes.length === 0 ? `<p class="text-sm text-zinc-400">Aún no has generado códigos.</p>` : `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              ${myCodes.map(c => `<div class="p-4 rounded-2xl bg-black/40 border border-emerald-400/30 space-y-2"><span class="inline-block font-mono font-bold text-xs px-2.5 py-1 rounded-lg bg-emerald-950/70 text-emerald-300">${c.code}</span><h3 class="font-display font-bold">${c.artist}</h3><p class="text-[11px] text-zinc-400">Titular: ${c.ci}</p><a href="${c.url}" target="_blank" rel="noopener noreferrer" class="inline-block text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-purple-600/80">Usar en ${c.ticketera} ↗</a></div>`).join("")}
-            </div>`}
-          </div>
-        </div>`;
-    }
-    function uploadAvatar(e) {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader(); r.onload = () => { currentUser.avatar = r.result; renderProfile(); showToast("Foto actualizada."); }; r.readAsDataURL(f);
+      const box = document.getElementById("perfil-box");
+      if (!state.userCedula) return (box.textContent = "Inicia sesión para ver tu cédula y tu código VIP intransferible.");
+      box.innerHTML = `<strong>Correo:</strong> ${state.userEmail}<br><strong>Cédula:</strong> ${state.userCedula}<br><span class="muted">Uso único e intransferible.</span>`;
     }
 
-    function switchAuthTab(tab) {
-      document.getElementById("otp-box").classList.add("hidden");
-      document.getElementById("form-login").classList.toggle("hidden", tab !== "login");
-      document.getElementById("form-register").classList.toggle("hidden", tab !== "register");
-      document.getElementById("tab-login").className = `py-2.5 rounded-xl text-sm font-semibold ${tab === "login" ? "bg-purple-600 text-white" : "text-zinc-400"}`;
-      document.getElementById("tab-register").className = `py-2.5 rounded-xl text-sm font-semibold ${tab === "register" ? "bg-purple-600 text-white" : "text-zinc-400"}`;
+    async function adminLogin() {
+      const email = document.getElementById("adm-email").value.trim().toLowerCase();
+      const password = document.getElementById("adm-pass").value;
+      if (!ADMINS.includes(email)) return alert("Este correo no está autorizado como administrador.");
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return alert(error.message);
+      document.getElementById("adm-active-user").textContent = `Sesión: ${email}`;
+      document.getElementById("admin-gate").style.display = "none";
+      document.getElementById("admin-cms").style.display = "block";
     }
-    async function handleLogin(e) {
+
+    async function adminLogout() {
+      await sb.auth.signOut();
+      document.getElementById("admin-gate").style.display = "block";
+      document.getElementById("admin-cms").style.display = "none";
+    }
+
+    async function saveCms(e) {
       e.preventDefault();
-      const id = document.getElementById("login-id").value.trim();
-      const pass = document.getElementById("login-pass").value;
-      if (id.includes("@")) {
-        const { error } = await sb.auth.signInWithPassword({ email: id, password: pass });
-        if (!error) {
-          currentUser = { name: id.split("@")[0], last: "Achante", ci: "V-24123456", phone: "0412-5550158", email: id, address: "Caracas, Venezuela", avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" };
-          if (await isAuthorizedSuperAdmin(id)) superAdminEmail = id.toLowerCase();
-          updateAuthHeader(); showToast("Sesión iniciada en Supabase."); navigate("inicio"); return;
+      const status = document.getElementById("cms-status");
+      status.textContent = "Guardando...";
+      try {
+        const { data: { session } } = await sb.auth.getSession();
+        const email = session?.user?.email?.toLowerCase();
+        if (!email || !ADMINS.includes(email)) throw new Error("Debes iniciar sesión con zzmanuelpp@gmail.com o achante58vip@gmail.com.");
+
+        const section = document.getElementById("cms-section").value;
+        const slotKey = document.getElementById("cms-slot").value.trim();
+        const title = document.getElementById("cms-title").value.trim();
+        const subtitle = document.getElementById("cms-sub").value.trim();
+        const targetUrl = document.getElementById("cms-url").value.trim();
+        const file = document.getElementById("cms-file").files[0];
+
+        let imageUrl = "";
+        if (file) {
+          const ext = (file.name.split(".").pop() || "jpg").toLowerCase();
+          const path = `${section}/${slotKey}-${Date.now()}.${ext}`;
+          const { error: upErr } = await sb.storage.from("media").upload(path, file, { upsert: true });
+          if (upErr) throw upErr;
+          imageUrl = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
         }
+
+        const { error } = await sb.from("plantillas_del_sitio").upsert({
+          section,
+          slot_key: slotKey,
+          title,
+          subtitle,
+          target_url: targetUrl,
+          image_url: imageUrl || "https://via.placeholder.com/600x400?text=Achante+58",
+          is_active: true,
+          updated_at: new Date().toISOString()
+        }, { onConflict: "slot_key" });
+        if (error) throw error;
+
+        status.textContent = "Guardado en Supabase.";
+        await loadFromSupabase();
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
       }
-      currentUser = { name: "Usuario", last: "Achante", ci: "V-24123456", phone: "0412-5550158", email: id, address: "Caracas, Venezuela", avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" };
-      updateAuthHeader(); showToast("Sesión iniciada."); navigate("inicio");
-    }
-    function loginDemoUser() {
-      currentUser = { name: "Alejandro", last: "Méndez", ci: "V-25987654", phone: "0414-5800058", email: "demo@achante58.com", address: "Chacao, Caracas", avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80" };
-      updateAuthHeader(); showToast("Cuenta demo activa."); navigate("inicio");
-    }
-    function handleRegister(e) {
-      e.preventDefault();
-      pendingRegUser = {
-        name: document.getElementById("reg-name").value.trim(),
-        last: document.getElementById("reg-last").value.trim(),
-        ci: document.getElementById("reg-ci").value.trim(),
-        phone: document.getElementById("reg-phone").value.trim(),
-        email: document.getElementById("reg-email").value.trim(),
-        address: document.getElementById("reg-address").value.trim(),
-        avatar: "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80"
-      };
-      generatedOtp = String(Math.floor(100000 + Math.random() * 900000));
-      document.getElementById("form-register").classList.add("hidden");
-      document.getElementById("otp-preview-code").textContent = generatedOtp;
-      document.getElementById("otp-box").classList.remove("hidden");
-      showToast(`OTP enviado a ${pendingRegUser.email}`);
-    }
-    function verifyEmailOtp() {
-      if (document.getElementById("otp-input").value.trim() !== generatedOtp) { showToast("Código incorrecto."); return; }
-      currentUser = pendingRegUser; pendingRegUser = null; updateAuthHeader(); showToast("Cuenta verificada."); navigate("perfil");
-    }
-    async function logout() {
-      await sb.auth.signOut().catch(() => {});
-      currentUser = null; superAdminEmail = null; updateAuthHeader(); navigate("inicio");
-    }
-    function updateAuthHeader() {
-      const btn = document.getElementById("header-auth-btn");
-      if (superAdminEmail) btn.textContent = "Panel CMS";
-      else if (currentUser) btn.textContent = `${currentUser.name} · Perfil`;
-      else btn.textContent = "Iniciar sesión";
-    }
-    function handleHeaderAuthClick() {
-      if (superAdminEmail) navigate("admin");
-      else navigate(currentUser ? "perfil" : "auth");
     }
 
-    function openAdminModal() { toggleDrawer(false); document.getElement
+    async function loadFromSupabase() {
+      const { data } = await sb.from("plantillas_del_sitio").select("*").eq("is_active", true).order("sort_order", { ascending: true });
+      if (!data?.length) return;
+      const cfg = data.find(x => x.section === "site_config");
+      if (cfg) {
+        if (cfg.subtitle?.startsWith("#")) document.documentElement.style.setProperty("--accent", cfg.subtitle);
+        if (cfg.title) document.getElementById("brand-logo").textContent = cfg.title;
+      }
+      const hero = data.find(x => x.
