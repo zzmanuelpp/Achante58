@@ -22,26 +22,94 @@
       background: var(--bg);
       color: var(--ink);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 76px;
+      padding-bottom: 78px;
     }
-    /* Splash: exactamente 2 ciclos de puntos */
+
+    /* SPLASH AChante+58 */
     #splash {
-      position: fixed; inset: 0; z-index: 999;
-      background: radial-gradient(circle at 50% 35%, #2e1065, var(--bg) 70%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-      transition: opacity 0.45s ease, visibility 0.45s ease;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px 78px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(139, 92, 246, 0.28), transparent 55%),
+        #070709;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
-    #splash.done { opacity: 0; visibility: hidden; pointer-events: none; }
-    .dots::after {
-      content: "";
-      animation: dotsCycle 1.2s steps(4, end) 2 forwards;
+    #splash.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
-    @keyframes dotsCycle {
-      0% { content: ""; }
-      25% { content: "."; }
-      50% { content: ".."; }
-      75%, 100% { content: "..."; }
+    .splash-stage {
+      width: min(540px, 94vw);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
     }
+    .splash-logo-wrap {
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      -webkit-mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 72%, transparent 100%);
+      mask-image: radial-gradient(ellipse 88% 84% at 50% 48%, #000 72%, transparent 100%);
+      filter: drop-shadow(0 0 24px rgba(168, 85, 247, 0.45));
+    }
+    .splash-logo-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      /* Recorta la franja inferior "TU AChante VIP" del JPG original */
+      clip-path: inset(0 0 28% 0);
+      margin-bottom: -14%;
+    }
+    .splash-typing-line {
+      min-height: 28px;
+      font-size: clamp(16px, 4.2vw, 21px);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: #f5f3ff;
+      text-align: center;
+    }
+    .splash-dots {
+      display: inline-flex;
+      gap: 2px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .splash-dots.active { opacity: 1; }
+    .splash-dots span { opacity: 0.15; transform: translateY(0); }
+    .splash-dots.blink-cycle span {
+      animation: dotBlink123 0.9s ease-in-out 2 forwards;
+    }
+    .splash-dots.blink-cycle span:nth-child(2) { animation-delay: 0.18s; }
+    .splash-dots.blink-cycle span:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes dotBlink123 {
+      0%, 100% { opacity: 0.18; transform: translateY(0); text-shadow: none; }
+      45% {
+        opacity: 1;
+        transform: translateY(-3px);
+        color: #e879f9;
+        text-shadow: 0 0 10px rgba(232, 121, 249, 0.9);
+      }
+    }
+    .splash-legal {
+      position: fixed;
+      left: 16px;
+      right: 16px;
+      bottom: max(18px, env(safe-area-inset-bottom));
+      text-align: center;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #b4a9cc;
+    }
+
     header {
       position: sticky; top: 0; z-index: 40;
       display: flex; align-items: center; justify-content: space-between;
@@ -54,6 +122,7 @@
       background: var(--surface-2); color: var(--ink); border: 1px solid var(--border);
       border-radius: 10px; padding: 8px 12px; cursor: pointer; font-weight: 600;
     }
+
     /* Drawer Menú +58 */
     #drawer {
       position: fixed; inset: 0; z-index: 80; display: none;
@@ -71,6 +140,7 @@
       border-bottom: 1px solid rgba(255,255,255,0.08);
     }
     .menu-item:hover { background: rgba(139, 92, 246, 0.18); }
+
     main { max-width: 980px; margin: 0 auto; padding: 16px; }
     .view { display: none; }
     .view.active { display: block; }
@@ -93,7 +163,7 @@
     }
     .card img { width: 100%; height: 140px; object-fit: cover; border-radius: 10px; }
     .btn-primary {
-      background: linear-gradient(135deg, #7c3aed, #a855f7); color: #fff; border: 0;
+      background: linear-gradient(135deg, #7c3aed, var(--accent)); color: #fff; border: 0;
       border-radius: 12px; padding: 11px 16px; font-weight: 700; cursor: pointer;
     }
     .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
@@ -120,13 +190,26 @@
   </style>
 </head>
 <body>
-  <div id="splash">
-    <div class="logo" style="font-size:28px;">ACHANTE+58</div>
-    <div>Cargando tu Achante VIP<span class="dots"></span></div>
+  <div id="splash" role="status" aria-live="polite">
+    <div class="splash-stage">
+      <div class="splash-logo-wrap">
+        <img
+          id="splash-logo-img"
+          src="https://dpxwzvbajwyudntplfjw.supabase.co/storage/v1/object/public/media/branding/achante58-logo.jpg"
+          alt="Achante +58"
+        />
+      </div>
+      <div class="splash-typing-line">
+        <span id="splash-typed-text"></span><span id="splash-dots" class="splash-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+      </div>
+    </div>
+    <footer class="splash-legal">
+      Derechos reservados. Hecho en Venezuela para Venezuela. 2026-2027.
+    </footer>
   </div>
 
   <header>
-    <div class="logo" id="brand-logo">ACHANTE+58</div>
+    <div class="logo" id="brand-logo">Achante +58</div>
     <div class="row">
       <button class="icon-btn" onclick="openRoute('perfil')">Perfil</button>
       <button class="icon-btn" onclick="toggleDrawer(true)">☰</button>
@@ -161,7 +244,7 @@
       <div class="hero">
         <img id="hero-img" class="bg" src="" alt="" style="display:none;" />
         <span class="muted" id="hero-tag">VENEZUELA 2027 · OFICIAL</span>
-        <h1 id="hero-title" style="margin:0;">Achante+58 VIP</h1>
+        <h1 id="hero-title" style="margin:0;">Achante +58 VIP</h1>
         <p id="hero-desc" class="muted" style="margin:0;">14 conciertos, 5 ticketeras oficiales, códigos únicos por cédula y los 11 panas.</p>
         <div class="row">
           <button class="btn-primary" onclick="nav('eventos')">Ver conciertos</button>
@@ -233,7 +316,7 @@
     <section id="view-quienes" class="view"><h2>Quiénes Somos</h2><div class="card" id="about-text">Comunidad y directorio VIP de eventos en Venezuela.</div></section>
     <section id="view-faq" class="view"><h2>Preguntas Frecuentes</h2><div class="card">Cada código de descuento va vinculado a tu cédula y no puede cederse ni reutilizarse.</div></section>
     <section id="view-contacto" class="view"><h2>Contacto</h2><div class="card">Soporte oficial Achante+58.</div></section>
-    <section id="view-legal" class="view"><h2>Términos y Privacidad</h2><div class="card">Uso personal de códigos promocionales y tratamiento de datos.</div></section>
+    <section id="view-legal" class="view"><h2>Términos y Privacidad</h2><div class="card">Derechos reservados. Hecho en Venezuela para Venezuela. 2026-2027.</div></section>
 
     <section id="view-admin" class="view">
       <h2>Panel de Administrador (Supabase)</h2>
@@ -294,6 +377,35 @@
   </nav>
 
   <script>
+    (function runAchanteSplash() {
+      const splash = document.getElementById("splash");
+      const textEl = document.getElementById("splash-typed-text");
+      const dotsEl = document.getElementById("splash-dots");
+      if (!splash || !textEl || !dotsEl) return;
+
+      const phrase = "Cargando tu Achante VIP";
+      let i = 0;
+      let finished = false;
+
+      const closeSplash = () => {
+        if (finished) return;
+        finished = true;
+        splash.classList.add("done");
+      };
+
+      const typeTimer = setInterval(() => {
+        textEl.textContent = phrase.slice(0, ++i);
+        if (i >= phrase.length) {
+          clearInterval(typeTimer);
+          dotsEl.classList.add("active", "blink-cycle");
+          setTimeout(closeSplash, 2100);
+        }
+      }, 55);
+
+      window.addEventListener("error", () => setTimeout(closeSplash, 900));
+      setTimeout(closeSplash, 5500);
+    })();
+
     const SUPABASE_URL = "https://dpxwzvbajwyudntplfjw.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_b5_BD_uO_hJnXRHuBv4dMQ_mC8gRMyY";
     const ADMINS = ["zzmanuelpp@gmail.com", "achante58vip@gmail.com"];
@@ -340,8 +452,6 @@
       userCedula: localStorage.getItem("achante_cedula") || "",
       userEmail: localStorage.getItem("achante_email") || ""
     };
-
-    setTimeout(() => document.getElementById("splash").classList.add("done"), 2500);
 
     function toggleDrawer(open) { document.getElementById("drawer").classList.toggle("open", open); }
     function nav(route) { toggleDrawer(false); openRoute(route); }
@@ -527,11 +637,39 @@
     }
 
     async function loadFromSupabase() {
-      const { data } = await sb.from("plantillas_del_sitio").select("*").eq("is_active", true).order("sort_order", { ascending: true });
-      if (!data?.length) return;
-      const cfg = data.find(x => x.section === "site_config");
-      if (cfg) {
-        if (cfg.subtitle?.startsWith("#")) document.documentElement.style.setProperty("--accent", cfg.subtitle);
-        if (cfg.title) document.getElementById("brand-logo").textContent = cfg.title;
+      try {
+        const { data } = await sb.from("plantillas_del_sitio").select("*").eq("is_active", true).order("sort_order", { ascending: true });
+        if (!data?.length) return;
+        const cfg = data.find(x => x.section === "site_config");
+        if (cfg) {
+          if (cfg.subtitle?.startsWith("#")) document.documentElement.style.setProperty("--accent", cfg.subtitle);
+          if (cfg.title) document.getElementById("brand-logo").textContent = cfg.title;
+        }
+        const hero = data.find(x => x.section === "hero_carousel");
+        if (hero) {
+          document.getElementById("hero-title").textContent = hero.title;
+          document.getElementById("hero-desc").textContent = hero.subtitle || "";
+          if (hero.image_url) {
+            const img = document.getElementById("hero-img");
+            img.src = hero.image_url;
+            img.style.display = "block";
+          }
+        }
+        state.top5 = data.filter(x => x.section === "top5");
+        const ev = data.filter(x => x.section === "event_card");
+        if (ev.length) state.events = ev;
+        const pa = data.filter(x => x.section === "pana_card");
+        if (pa.length) state.panas = pa.slice(0, 11).concat(PANAS_DEFAULT.slice(pa.length));
+        const ti = data.filter(x => x.section === "ticketera");
+        if (ti.length) state.ticketeras = ti.slice(0, 5).concat(TICKETERAS_DEFAULT.slice(ti.length));
+        renderAll();
+      } catch (_) {
+        // Mantiene los datos locales si aún no hay registros o falla la red
       }
-      const hero = data.find(x => x.
+    }
+
+    renderAll();
+    loadFromSupabase();
+  </script>
+</body>
+</html>
