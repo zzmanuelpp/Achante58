@@ -36,7 +36,7 @@
       justify-content: center;
       padding: 28px 20px 78px;
       background:
-        radial-gradient(circle at 50% 38%, rgba(139, 92, 246, 0.28), transparent 55%),
+        radial-gradient(circle at 50% 42%, rgba(139, 92, 246, 0.25), transparent 58%),
         #070709;
       transition: opacity 0.5s ease, visibility 0.5s ease;
     }
@@ -50,7 +50,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 20px;
+      gap: 14px;
     }
     .splash-logo-wrap {
       width: 100%;
@@ -65,15 +65,25 @@
       width: 100%;
       height: auto;
       object-fit: contain;
-      /* Recorta la franja inferior "TU AChante VIP" del JPG original */
       clip-path: inset(0 0 28% 0);
       margin-bottom: -14%;
     }
+    /* Rayita luminosa donde se escribe el texto */
+    .splash-line-bar {
+      width: min(320px, 76vw);
+      height: 2px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, rgba(192, 132, 252, 0.9), transparent);
+      box-shadow: 0 0 12px rgba(168, 85, 247, 0.75);
+      transform: scaleX(0.35);
+      transition: transform 0.45s ease;
+    }
+    .splash-line-bar.expand { transform: scaleX(1); }
     .splash-typing-line {
       min-height: 28px;
-      font-size: clamp(16px, 4.2vw, 21px);
+      font-size: clamp(15px, 4vw, 20px);
       font-weight: 600;
-      letter-spacing: 0.02em;
+      letter-spacing: 0.03em;
       color: #f5f3ff;
       text-align: center;
     }
@@ -199,6 +209,7 @@
           alt="Achante +58"
         />
       </div>
+      <div id="splash-bar" class="splash-line-bar" aria-hidden="true"></div>
       <div class="splash-typing-line">
         <span id="splash-typed-text"></span><span id="splash-dots" class="splash-dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
       </div>
@@ -379,6 +390,7 @@
   <script>
     (function runAchanteSplash() {
       const splash = document.getElementById("splash");
+      const barEl = document.getElementById("splash-bar");
       const textEl = document.getElementById("splash-typed-text");
       const dotsEl = document.getElementById("splash-dots");
       if (!splash || !textEl || !dotsEl) return;
@@ -392,6 +404,8 @@
         finished = true;
         splash.classList.add("done");
       };
+
+      requestAnimationFrame(() => barEl?.classList.add("expand"));
 
       const typeTimer = setInterval(() => {
         textEl.textContent = phrase.slice(0, ++i);
@@ -663,9 +677,7 @@
         const ti = data.filter(x => x.section === "ticketera");
         if (ti.length) state.ticketeras = ti.slice(0, 5).concat(TICKETERAS_DEFAULT.slice(ti.length));
         renderAll();
-      } catch (_) {
-        // Mantiene los datos locales si aún no hay registros o falla la red
-      }
+      } catch (_) {}
     }
 
     renderAll();
