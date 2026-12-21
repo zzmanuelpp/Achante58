@@ -524,25 +524,33 @@
     document.getElementById("btnRefreshInbox").onclick = loadInbox;
 
     async function loadData() {
-      const { data: slides } = await sb.from("slides").select("*").order("id", { ascending: true });
-      document.getElementById("carousel").innerHTML = (slides || []).map((s) =>
-        `<article class="slide">${s.image_url ? `<img src="${escapeHtml(s.image_url)}" alt="${escapeHtml(s.title || "")}" />` : ""}<div style="padding:10px;"><strong>${escapeHtml(s.title || "Destacado")}</strong></div></article>`
-      ).join("") || `<p class="muted">Sin slides aún.</p>`;
+      const { data: slides, error: slidesErr } = await sb.from("slides").select("*").order("id", { ascending: true });
+      document.getElementById("carousel").innerHTML = slidesErr
+        ? `<p class="muted">No se pudo cargar el carrusel.</p>`
+        : (slides || []).map((s) =>
+            `<article class="slide">${s.image_url ? `<img src="${escapeHtml(s.image_url)}" alt="${escapeHtml(s.title || "")}" />` : ""}<div style="padding:10px;"><strong>${escapeHtml(s.title || "Destacado")}</strong></div></article>`
+          ).join("") || `<p class="muted">Sin slides aún.</p>`;
 
-      const { data: panas } = await sb.from("panas").select("*").order("id", { ascending: true });
+      const { data: panas, error: panasErr } = await sb.from("panas").select("*").order("id", { ascending: true });
       const panasGrid = document.getElementById("panasGrid");
-      panasGrid.innerHTML = (panas || []).map((p, idx) =>
-        `<article class="item">
-          ${p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.name)}" />` : ""}
-          <strong>${escapeHtml(p.name)}</strong>
-          <span class="muted">${escapeHtml(p.handle || "")}</span>
+      if (panasErr) {
+        panasGrid.innerHTML = `<p class="muted">No se pudieron cargar los panas.</p>`;
+        return;
+      }
+      const validPanas = (panas || []).filter((p) => p && (p.name || p.handle));
+      panasGrid.innerHTML = validPanas.map((p, idx) => {
+        const handleText = p.handle ? (String(p.handle).startsWith("@") ? p.handle : `@${p.handle}`) : "";
+        return `<article class="item">
+          ${p.avatar_url ? `<img src="${escapeHtml(p.avatar_url)}" alt="${escapeHtml(p.name || "Pana")}" />` : ""}
+          <strong>${escapeHtml(p.name || "Pana")}</strong>
+          ${handleText ? `<span class="muted">${escapeHtml(handleText)}</span>` : ""}
           <button class="primary book-pana-btn" type="button" data-idx="${idx}">Contratar</button>
-        </article>`
-      ).join("") || `<p class="muted">Sin panas publicados.</p>`;
+        </article>`;
+      }).join("") || `<p class="muted">Sin panas publicados.</p>`;
 
       panasGrid.querySelectorAll(".book-pana-btn").forEach((btn) => {
         btn.onclick = async () => {
-          const pana = (panas || [])[Number(btn.dataset.idx)];
+          const pana = validPanas[Number(btn.dataset.idx)];
           if (!pana) return;
           await sendInquiry({
             kind: "booking",
@@ -574,7 +582,7 @@
         if (!el) return;
         el.innerHTML = rows.length
           ? rows.map((r) =>
-              `<article class="item">${r.image_url ? `<img src="${escapeHtml(r.image_url)}" alt="${escapeHtml(r.title)}" />` : ""}<strong>${escapeHtml(r.title)}</strong>${r.subtitle ? `<span class="muted">${escapeHtml(r.subtitle)}</span>` : ""}${r.url ? `<a class="btn" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Abrir</a>` : ""}</article>`
+              `<article class="item">${r.image_url ? `<img src="${escapeHtml(r.image_url)}" alt="${escapeHtml(r.title || "")}" />` : ""}<strong>${escapeHtml(r.title || "Elemento")}</strong>${r.subtitle ? `<span class="muted">${escapeHtml(r.subtitle)}</span>` : ""}${r.url ? `<a class="btn" href="${escapeHtml(r.url)}" target="_blank" rel="noopener">Abrir</a>` : ""}</article>`
             ).join("")
           : `<p class="muted">${emptyText}</p>`;
       };
