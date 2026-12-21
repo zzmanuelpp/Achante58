@@ -1,32 +1,33 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Achante+58</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Achante+58 — Biblioteca comunitaria</title>
   <style>
     :root {
-      --bg: #0c0f14;
-      --card: #151922;
-      --card-2: #1c2230;
-      --text: #f3f5f8;
-      --muted: #9aa4b2;
-      --accent: #3b82f6;
-      --accent-hover: #2563eb;
-      --border: #283040;
-      --error: #fca5a5;
-      --ok: #86efac;
+      --bg: #0f131a;
+      --card: #171d27;
+      --border: #283244;
+      --text: #eef2f7;
+      --muted: #9aa7b8;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --ok-bg: #123326;
+      --ok-border: #1f6f50;
+      --err-bg: #3b161b;
+      --err-border: #8c2d38;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      padding: 20px;
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding: 20px;
     }
     .wrap {
-      max-width: 780px;
+      max-width: 640px;
       margin: 0 auto;
       display: grid;
       gap: 16px;
@@ -34,236 +35,198 @@
     .card {
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 20px;
+      border-radius: 14px;
+      padding: 18px;
     }
-    h1 { margin: 0 0 6px; font-size: 1.6rem; }
-    h2 { margin: 0 0 12px; font-size: 1.15rem; }
-    p.sub { margin: 0; color: var(--muted); font-size: 0.95rem; }
-    .status {
-      margin-top: 12px;
-      padding: 10px 12px;
-      border-radius: 10px;
-      font-size: 0.9rem;
-      display: none;
-    }
-    .status.err { display: block; background: rgba(239, 68, 68, 0.14); color: var(--error); border: 1px solid rgba(239, 68, 68, 0.35); }
-    .status.ok { display: block; background: rgba(34, 197, 94, 0.14); color: var(--ok); border: 1px solid rgba(34, 197, 94, 0.35); }
-    form { display: grid; gap: 12px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 600px) { .row { grid-template-columns: 1fr; } }
+    h1 { margin: 0 0 6px; font-size: 1.5rem; }
+    h2 { margin: 0 0 12px; font-size: 1.1rem; }
+    p { margin: 0; color: var(--muted); line-height: 1.45; }
+    .form-grid { display: grid; gap: 12px; }
     input[type="text"], input[type="file"] {
       width: 100%;
       padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid var(--border);
-      background: var(--card-2);
+      background: #0d1117;
       color: var(--text);
       font-size: 0.95rem;
     }
     button {
-      padding: 11px 16px;
-      border-radius: 10px;
       border: 0;
-      background: var(--accent);
-      color: #fff;
-      font-weight: 600;
+      border-radius: 10px;
+      padding: 11px 14px;
       font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
+      color: #fff;
+      background: var(--accent);
     }
     button:hover { background: var(--accent-hover); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .list { display: grid; gap: 10px; margin-top: 12px; }
+    .status {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      border: 1px solid transparent;
+    }
+    .status.ok { display: block; background: var(--ok-bg); border-color: var(--ok-border); }
+    .status.err { display: block; background: var(--err-bg); border-color: var(--err-border); }
+    .list { display: grid; gap: 10px; }
     .item {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: var(--card-2);
+      padding: 12px;
+      border-radius: 10px;
+      background: #0d1117;
       border: 1px solid var(--border);
     }
-    .meta { min-width: 0; }
-    .title { font-weight: 600; word-break: break-word; }
-    .small { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
-    .btn-dl {
-      flex-shrink: 0;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: #1f2937;
-      color: #93c5fd;
+    .item-name { font-weight: 600; word-break: break-word; }
+    .item-meta { font-size: 0.82rem; color: var(--muted); margin-top: 3px; }
+    .btn-sec {
+      background: #263244;
+      white-space: nowrap;
       text-decoration: none;
-      font-size: 0.88rem;
-      border: 1px solid #374151;
+      color: #fff;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 0.9rem;
+      font-weight: 600;
     }
-    .btn-dl:hover { background: #273449; }
-    .empty { color: var(--muted); font-size: 0.92rem; padding: 8px 0; }
+    .btn-sec:hover { background: #33435c; }
   </style>
 </head>
 <body>
-  <div class="wrap">
+  <main class="wrap">
     <section class="card">
       <h1>Achante+58</h1>
-      <p class="sub">Biblioteca comunitaria: sube y descarga libros desde Supabase Storage.</p>
-      <div id="status" class="status" role="status"></div>
+      <p>Biblioteca comunitaria: sube y descarga libros desde Supabase Storage.</p>
+      <div id="statusBox" class="status" style="margin-top:12px;"></div>
     </section>
 
     <section class="card">
       <h2>Subir libro</h2>
-      <form id="formLibro">
-        <div class="row">
-          <input id="titulo" type="text" placeholder="Título o nombre del libro (opcional)" maxlength="120" />
-          <input id="archivo" type="file" accept=".pdf,.epub,.mobi,.txt,.doc,.docx" required />
-        </div>
-        <button id="btnSubir" type="submit">Subir a Achante+58</button>
+      <form id="uploadForm" class="form-grid">
+        <input id="titleInput" type="text" placeholder="Título o nombre del libro (opcional)" />
+        <input id="fileInput" type="file" accept=".pdf,.epub,application/pdf" required />
+        <button id="uploadBtn" type="submit">Subir a Achante+58</button>
       </form>
     </section>
 
     <section class="card">
       <h2>Libros disponibles</h2>
-      <div id="listaLibros" class="list">
-        <div class="empty">Cargando libros...</div>
+      <div id="booksList" class="list">
+        <p>Cargando libros...</p>
       </div>
     </section>
-  </div>
+  </main>
 
-  <script type="module">
-    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
     const SUPABASE_URL = "https://dpxwzvbajwyudntplfjw.supabase.co";
-    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_b5_BD_uO_hJnXRHuBv4dMQ_mC8gRMyY";
+    const SUPABASE_KEY = "sb_publishable_b5_BD_uO_hJnXRHuBv4dMQ_mC8gRMyY";
     const BUCKET = "libros";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-    const statusEl = document.getElementById("status");
-    const formEl = document.getElementById("formLibro");
-    const tituloEl = document.getElementById("titulo");
-    const archivoEl = document.getElementById("archivo");
-    const btnSubir = document.getElementById("btnSubir");
-    const listaEl = document.getElementById("listaLibros");
+    const statusBox = document.getElementById("statusBox");
+    const uploadForm = document.getElementById("uploadForm");
+    const uploadBtn = document.getElementById("uploadBtn");
+    const titleInput = document.getElementById("titleInput");
+    const fileInput = document.getElementById("fileInput");
+    const booksList = document.getElementById("booksList");
 
-    function setStatus(msg, type = "err") {
-      statusEl.textContent = msg;
-      statusEl.className = `status ${type}`;
+    function showStatus(msg, isError = false) {
+      statusBox.textContent = msg;
+      statusBox.className = "status " + (isError ? "err" : "ok");
     }
 
-    function clearStatus() {
-      statusEl.textContent = "";
-      statusEl.className = "status";
-    }
-
-    function limpiarNombre(texto) {
-      return texto
+    function slugify(name) {
+      return name
+        .toLowerCase()
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
-        .toLowerCase()
-        .replace(/[^a-z0-9-_]+/g, "-")
-        .replace(/^-+|-+$/g, "")
-        .slice(0, 70);
+        .replace(/[^a-z0-9._-]+/g, "-")
+        .replace(/^-+|-+$/g, "");
     }
 
-    function formatoBytes(bytes) {
-      if (!bytes && bytes !== 0) return "";
+    function formatSize(bytes = 0) {
       if (bytes < 1024) return `${bytes} B`;
       if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
       return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
     }
 
-    async function cargarLibros() {
-      listaEl.innerHTML = `<div class="empty">Cargando libros...</div>`;
-      const { data, error } = await supabase.storage.from(BUCKET).list("", {
-        limit: 200,
+    async function loadBooks() {
+      const { data, error } = await sb.storage.from(BUCKET).list("", {
+        limit: 100,
         sortBy: { column: "created_at", order: "desc" }
       });
 
       if (error) {
-        setStatus(`No se pudo cargar el bucket "${BUCKET}": ${error.message}`, "err");
-        listaEl.innerHTML = `<div class="empty">Revisa que el bucket "${BUCKET}" exista y sea público en Supabase Storage.</div>`;
+        booksList.innerHTML = `<p>No se pudieron cargar los libros: ${error.message}</p>`;
         return;
       }
 
-      const archivos = (data || []).filter(
-        (item) => item.name && item.name !== ".emptyFolderPlaceholder"
-      );
-
-      if (!archivos.length) {
-        listaEl.innerHTML = `<div class="empty">Aún no hay libros subidos.</div>`;
+      const files = (data || []).filter((f) => f.name && !f.name.startsWith("."));
+      if (!files.length) {
+        booksList.innerHTML = "<p>Aún no hay libros subidos.</p>";
         return;
       }
 
-      listaEl.innerHTML = "";
-      for (const item of archivos) {
-        const { data: pub } = supabase.storage.from(BUCKET).getPublicUrl(item.name);
+      booksList.innerHTML = "";
+      for (const file of files) {
+        const { data: pub } = sb.storage.from(BUCKET).getPublicUrl(file.name);
+        const dateStr = file.created_at
+          ? new Date(file.created_at).toLocaleDateString("es-VE")
+          : "";
+
         const row = document.createElement("div");
         row.className = "item";
-
-        const meta = document.createElement("div");
-        meta.className = "meta";
-
-        const title = document.createElement("div");
-        title.className = "title";
-        title.textContent = item.name;
-
-        const small = document.createElement("div");
-        small.className = "small";
-        const sizeTxt = formatoBytes(item.metadata?.size);
-        const dateTxt = item.created_at ? new Date(item.created_at).toLocaleDateString("es-VE") : "";
-        small.textContent = [sizeTxt, dateTxt].filter(Boolean).join(" · ");
-
-        meta.append(title, small);
-
-        const link = document.createElement("a");
-        link.className = "btn-dl";
-        link.href = pub.publicUrl;
-        link.textContent = "Descargar";
-        link.setAttribute("download", item.name);
-        link.target = "_blank";
-        link.rel = "noopener noreferrer";
-
-        row.append(meta, link);
-        listaEl.appendChild(row);
+        row.innerHTML = `
+          <div>
+            <div class="item-name">${file.name}</div>
+            <div class="item-meta">${formatSize(file.metadata?.size)}${dateStr ? " · " + dateStr : ""}</div>
+          </div>
+          <a class="btn-sec" href="${pub.publicUrl}" target="_blank" rel="noopener">Descargar</a>
+        `;
+        booksList.appendChild(row);
       }
     }
 
-    formEl.addEventListener("submit", async (e) => {
+    uploadForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      clearStatus();
+      const file = fileInput.files[0];
+      if (!file) return;
 
-      const file = archivoEl.files?.[0];
-      if (!file) {
-        setStatus("Selecciona un archivo de libro antes de subir.", "err");
-        return;
-      }
+      const ext = file.name.includes(".") ? file.name.slice(file.name.lastIndexOf(".")).toLowerCase() : "";
+      const base = titleInput.value.trim() || file.name.replace(/\.[^/.]+$/, "");
+      const safeName = `${slugify(base) || "libro"}-${Date.now()}${ext}`;
 
-      btnSubir.disabled = true;
-      btnSubir.textContent = "Subiendo...";
+      uploadBtn.disabled = true;
+      uploadBtn.textContent = "Subiendo...";
 
-      const partes = file.name.split(".");
-      const ext = partes.length > 1 ? `.${limpiarNombre(partes.pop())}` : "";
-      const base = limpiarNombre(tituloEl.value.trim() || partes.join(".") || "libro") || "libro";
-      const finalName = `${base}-${Date.now()}${ext}`;
-
-      const { error } = await supabase.storage.from(BUCKET).upload(finalName, file, {
+      const { error } = await sb.storage.from(BUCKET).upload(safeName, file, {
         cacheControl: "3600",
         upsert: false
       });
 
-      btnSubir.disabled = false;
-      btnSubir.textContent = "Subir a Achante+58";
+      uploadBtn.disabled = false;
+      uploadBtn.textContent = "Subir a Achante+58";
 
       if (error) {
-        setStatus(`Error al subir el libro: ${error.message}`, "err");
+        showStatus(`Error al subir el libro: ${error.message}`, true);
         return;
       }
 
-      setStatus(`Libro "${finalName}" subido correctamente.`, "ok");
-      formEl.reset();
-      await cargarLibros();
+      titleInput.value = "";
+      fileInput.value = "";
+      showStatus(`Libro "${safeName}" subido correctamente.`);
+      await loadBooks();
     });
 
-    cargarLibros();
+    loadBooks();
   </script>
 </body>
 </html>
