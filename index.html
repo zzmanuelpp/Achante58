@@ -65,6 +65,7 @@
       width: 100%; padding: 10px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: #0e071d; color: var(--text);
     }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
     .muted { color: var(--muted); font-size: 0.9rem; }
     .hidden { display: none !important; }
     .toast {
@@ -80,14 +81,14 @@
     <div class="brand">ACHANTE+58</div>
     <div style="display:flex;gap:8px;align-items:center;">
       <span id="userStatus" class="muted">Visitante</span>
-      <button id="btnMenu" class="primary">Menú +58</button>
+      <button id="btnMenu" class="primary" type="button">Menú +58</button>
     </div>
   </header>
 
   <aside id="drawer" class="drawer hidden">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;">
       <strong>Menú +58</strong>
-      <button id="btnCloseMenu">✕</button>
+      <button id="btnCloseMenu" type="button">✕</button>
     </div>
     <a href="#inicio">🏠 Inicio</a>
     <a href="#eventos">🎟️ Eventos</a>
@@ -95,14 +96,14 @@
     <a href="#publicidad">🏆 Publicidad</a>
     <a href="#novedades">📷 Novedades</a>
     <a href="#ticketeras">🎫 Ticketeras Oficiales</a>
-    <button class="nav-item" data-open="auth">👤 Iniciar sesión / Registrarme</button>
-    <button class="nav-item" data-open="perfil">🪪 Mi Perfil</button>
+    <button class="nav-item" data-open="auth" type="button">👤 Iniciar sesión / Registrarme</button>
+    <button class="nav-item" data-open="perfil" type="button">🪪 Mi Perfil</button>
     <a href="#quienes">ℹ️ Quiénes Somos</a>
     <a href="#promo">📢 Quiero Promocionarme</a>
     <a href="#faq">❓ Preguntas Frecuentes</a>
     <a href="#contacto">📞 Contacto</a>
     <a href="#legales">📜 Términos y Privacidad</a>
-    <button id="btnAdminLogin" class="nav-item admin-btn">🔒 Iniciar sesión como Administrador</button>
+    <button id="btnAdminLogin" class="nav-item admin-btn" type="button">🔒 Iniciar sesión como Administrador</button>
   </aside>
 
   <main>
@@ -124,6 +125,7 @@
     <section id="publicidad" class="card">
       <h2>Publicidad</h2>
       <p class="muted">Espacios en carrusel, menciones con panas y presencia en cartelera.</p>
+      <div id="adsList" class="grid"></div>
     </section>
 
     <section id="novedades" class="card">
@@ -134,46 +136,92 @@
     <section id="ticketeras" class="card">
       <h2>Ticketeras Oficiales</h2>
       <p class="muted">Consulta siempre canales oficiales verificados antes de comprar entradas.</p>
+      <div id="ticketersList" class="grid"></div>
     </section>
 
     <section id="authCard" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2 id="authTitle" style="margin:0;">Iniciar sesión / Registrarme</h2>
-        <button id="btnCloseAuth">Cerrar</button>
+        <button id="btnCloseAuth" type="button">Cerrar</button>
       </div>
       <div style="display:flex;gap:8px;margin:12px 0;">
-        <button id="modeLogin" class="primary">Iniciar sesión</button>
-        <button id="modeRegister">Registrarme</button>
+        <button id="modeLogin" class="primary" type="button">Iniciar sesión</button>
+        <button id="modeRegister" type="button">Registrarme</button>
       </div>
       <form id="authForm">
         <label>Correo <input id="authEmail" type="email" required /></label>
         <label>Contraseña <input id="authPassword" type="password" required minlength="6" /></label>
         <button class="green" type="submit">Continuar</button>
       </form>
+      <div id="otpBox" class="hidden" style="margin-top:12px;">
+        <label>Código OTP de 6 dígitos <input id="otpCode" type="text" inputmode="numeric" maxlength="6" placeholder="000000" /></label>
+        <button id="btnVerifyOtp" class="primary" type="button">Verificar código</button>
+      </div>
       <p id="authMsg" class="muted"></p>
     </section>
 
     <section id="perfilCard" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <h2 style="margin:0;">Mi Perfil</h2>
-        <button id="btnLogout">Cerrar sesión</button>
+        <button id="btnLogout" type="button">Cerrar sesión</button>
       </div>
       <p id="profileInfo" class="muted">Inicia sesión para ver tu cuenta.</p>
     </section>
 
     <section id="cmsCard" class="card hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h2 style="margin:0;">Panel Administrador · Buzón inquiries</h2>
-        <button id="btnRefreshInbox">Actualizar</button>
+        <h2 style="margin:0;">Panel Administrador</h2>
+        <button id="btnRefreshInbox" type="button">Actualizar buzón</button>
       </div>
-      <form id="panaForm" style="margin-top:12px;">
-        <label>Nombre Pana <input name="name" required /></label>
-        <label>@handle <input name="handle" required /></label>
-        <label>Foto (bucket <code>media</code>) <input id="panaFile" type="file" accept="image/*" /></label>
-        <canvas id="cropCanvas" width="240" height="240" style="display:none;border-radius:10px;margin-bottom:10px;"></canvas>
-        <button class="primary" type="submit">Publicar Pana</button>
-      </form>
-      <div id="inboxList" style="margin-top:14px;"></div>
+
+      <div class="tabs">
+        <button class="primary cms-tab" data-panel="cmsPanas" type="button">Panas</button>
+        <button class="cms-tab" data-panel="cmsSlides" type="button">Carrusel</button>
+        <button class="cms-tab" data-panel="cmsSections" type="button">Secciones</button>
+        <button class="cms-tab" data-panel="cmsInbox" type="button">Buzón</button>
+      </div>
+
+      <div id="cmsPanas" class="cms-panel">
+        <form id="panaForm">
+          <label>Nombre Pana <input name="name" required /></label>
+          <label>@handle <input name="handle" required /></label>
+          <label>Foto (bucket <code>media</code>) <input id="panaFile" type="file" accept="image/*" /></label>
+          <canvas id="cropCanvas" width="240" height="240" style="display:none;border-radius:10px;margin-bottom:10px;"></canvas>
+          <button class="primary" type="submit">Publicar Pana</button>
+        </form>
+      </div>
+
+      <div id="cmsSlides" class="cms-panel hidden">
+        <form id="slideForm">
+          <label>Título <input name="title" required /></label>
+          <label>Subtítulo <input name="subtitle" /></label>
+          <label>Imagen (bucket <code>media</code>) <input id="slideFile" type="file" accept="image/*" required /></label>
+          <button class="primary" type="submit">Publicar Slide</button>
+        </form>
+      </div>
+
+      <div id="cmsSections" class="cms-panel hidden">
+        <form id="sectionForm">
+          <label>Sección
+            <select name="section" required>
+              <option value="events">Eventos</option>
+              <option value="news">Novedades</option>
+              <option value="ads">Publicidad</option>
+              <option value="ticketers">Ticketeras Oficiales</option>
+            </select>
+          </label>
+          <label>Título <input name="title" required /></label>
+          <label>Subtítulo <input name="subtitle" /></label>
+          <label>Enlace (opcional) <input name="url" type="url" placeholder="https://..." /></label>
+          <label>Orden <input name="sort_order" type="number" value="0" /></label>
+          <label>Imagen (bucket <code>media</code>) <input id="sectionFile" type="file" accept="image/*" /></label>
+          <button class="primary" type="submit">Guardar en sección</button>
+        </form>
+      </div>
+
+      <div id="cmsInbox" class="cms-panel hidden">
+        <div id="inboxList"></div>
+      </div>
     </section>
 
     <section id="promo" class="card">
@@ -204,8 +252,8 @@
 
     <section id="faq" class="card">
       <h2>Preguntas Frecuentes</h2>
-      <details><summary>¿A dónde llegan las cotizaciones y mensajes?</summary><p class="muted">Se guardan en <code>public.inquiries</code> en Supabase; el correo automático requiere desplegar la función <code>notify-inquiry</code>.</p></details>
-      <details><summary>¿Cómo confirmo mi correo?</summary><p class="muted">Revisa bandeja y spam con la plantilla Confirmar registro activa en Supabase Auth.</p></details>
+      <details><summary>¿A dónde llegan las cotizaciones y mensajes?</summary><p class="muted">Se guardan en <code>public.inquiries</code> en Supabase.</p></details>
+      <details><summary>¿Cómo confirmo mi correo?</summary><p class="muted">Revisa bandeja y spam o ingresa el código de verificación si aplica.</p></details>
     </section>
 
     <section id="legales" class="card">
@@ -218,10 +266,11 @@
 
   <script>
     const SUPABASE_URL = "https://dpxwzvbajwyudntplfjw.supabase.co";
-    const SUPABASE_ANON_KEY = "TU_SUPABASE_ANON_KEY";
+    const SUPABASE_ANON_KEY = "sb_publishable_b5_BD_uO_hJnXRHuBv4dMQ_mC8gRMyY";
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
     let authMode = "login";
+    let pendingEmail = "";
     let adminExpected = false;
     let currentUser = null;
     let isAdmin = false;
@@ -277,10 +326,17 @@
       const email = document.getElementById("authEmail").value.trim();
       const password = document.getElementById("authPassword").value;
       const msg = document.getElementById("authMsg");
+      pendingEmail = email;
       if (authMode === "register") {
         const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
         if (error) return (msg.textContent = error.message);
-        msg.textContent = data.session ? "Cuenta activa." : "Revisa tu correo (y Spam) para confirmar el registro.";
+        if (data.session) {
+          msg.textContent = "Cuenta activa.";
+          document.getElementById("otpBox").classList.add("hidden");
+        } else {
+          msg.textContent = "Revisa tu correo (y Spam) para confirmar o ingresa el código OTP.";
+          document.getElementById("otpBox").classList.remove("hidden");
+        }
       } else {
         const { error } = await sb.auth.signInWithPassword({ email, password });
         if (error) return (msg.textContent = error.message);
@@ -292,6 +348,16 @@
           toast("Sesión iniciada");
         }
       }
+    };
+
+    document.getElementById("btnVerifyOtp").onclick = async () => {
+      const token = document.getElementById("otpCode").value.trim();
+      if (!pendingEmail || token.length < 6) return toast("Ingresa correo y código de 6 dígitos");
+      const { error } = await sb.auth.verifyOtp({ email: pendingEmail, token, type: "signup" });
+      if (error) return toast(error.message);
+      document.getElementById("otpBox").classList.add("hidden");
+      toast("Correo verificado");
+      await syncSession();
     };
 
     document.getElementById("btnLogout").onclick = async () => { await sb.auth.signOut(); toast("Sesión cerrada"); };
@@ -316,6 +382,22 @@
       await sendInquiry({ kind: "contact", target_name: "Achante+58", sender_name: fd.get("sender_name"), sender_email: fd.get("sender_email"), details: { notes: fd.get("notes") } });
       e.target.reset();
     };
+
+    document.querySelectorAll(".cms-tab").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".cms-tab").forEach((b) => b.classList.remove("primary"));
+        btn.classList.add("primary");
+        document.querySelectorAll(".cms-panel").forEach((p) => p.classList.add("hidden"));
+        document.getElementById(btn.dataset.panel).classList.remove("hidden");
+        if (btn.dataset.panel === "cmsInbox") loadInbox();
+      };
+    });
+
+    async function uploadMedia(path, fileOrBlob, contentType) {
+      const { error } = await sb.storage.from("media").upload(path, fileOrBlob, { upsert: true, contentType });
+      if (error) throw error;
+      return sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+    }
 
     const cropCanvas = document.getElementById("cropCanvas");
     const cropCtx = cropCanvas.getContext("2d");
@@ -344,15 +426,50 @@
       let avatar_url = "";
       if (cropImg) {
         const blob = await new Promise((res) => cropCanvas.toBlob(res, "image/jpeg", 0.88));
-        const path = `panas/${Date.now()}.jpg`;
-        const { error } = await sb.storage.from("media").upload(path, blob, { upsert: true, contentType: "image/jpeg" });
-        if (error) return toast(error.message);
-        avatar_url = sb.storage.from("media").getPublicUrl(path).data.publicUrl;
+        avatar_url = await uploadMedia(`panas/${Date.now()}.jpg`, blob, "image/jpeg");
       }
       const { error } = await sb.from("panas").insert({ name: fd.get("name"), handle: fd.get("handle"), avatar_url });
       if (error) return toast(error.message);
       e.target.reset(); cropCanvas.style.display = "none"; cropImg = null;
       toast("Pana publicado"); loadData();
+    };
+
+    document.getElementById("slideForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return toast("Solo administrador");
+      const fd = new FormData(e.target);
+      const file = document.getElementById("slideFile").files?.[0];
+      if (!file) return;
+      try {
+        const image_url = await uploadMedia(`slides/${Date.now()}-${file.name}`, file, file.type);
+        const { error } = await sb.from("slides").insert({ title: fd.get("title"), subtitle: fd.get("subtitle") || "", image_url });
+        if (error) return toast(error.message);
+        e.target.reset();
+        toast("Slide publicado"); loadData();
+      } catch (err) { toast(err.message); }
+    };
+
+    document.getElementById("sectionForm").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!isAdmin) return toast("Solo administrador");
+      const fd = new FormData(e.target);
+      const file = document.getElementById("sectionFile").files?.[0];
+      let image_url = "";
+      try {
+        if (file) image_url = await uploadMedia(`sections/${Date.now()}-${file.name}`, file, file.type);
+        const { error } = await sb.from("site_items").insert({
+          section: fd.get("section"),
+          title: fd.get("title"),
+          subtitle: fd.get("subtitle") || "",
+          url: fd.get("url") || "",
+          sort_order: Number(fd.get("sort_order") || 0),
+          image_url,
+          is_active: true
+        });
+        if (error) return toast(error.message);
+        e.target.reset();
+        toast("Elemento guardado en sección"); loadSections();
+      } catch (err) { toast(err.message); }
     };
 
     async function loadInbox() {
@@ -371,12 +488,43 @@
 
       const { data: panas } = await sb.from("panas").select("*").order("id", { ascending: true });
       document.getElementById("panasGrid").innerHTML = (panas || []).map((p) =>
-        `<article class="item">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : ""}<strong>${p.name}</strong><span class="muted">${p.handle || ""}</span><button class="primary" onclick="sendInquiry({kind:'booking',target_name:'${(p.name||"").replace(/'/g,"")}',sender_name:'Visitante',sender_email:'web@achante58',details:{}})">Contratar</button></article>`
+        `<article class="item">${p.avatar_url ? `<img src="${p.avatar_url}" alt="${p.name}" />` : ""}<strong>${p.name}</strong><span class="muted">${p.handle || ""}</span><button class="primary" type="button" onclick="sendInquiry({kind:'booking',target_name:'${(p.name||"").replace(/'/g,"")}',sender_name:'Visitante',sender_email:'web@achante58',details:{}})">Contratar</button></article>`
       ).join("") || `<p class="muted">Sin panas publicados.</p>`;
+    }
+
+    async function loadSections() {
+      const { data, error } = await sb
+        .from("site_items")
+        .select("*")
+        .eq("is_active", true)
+        .order("sort_order", { ascending: true })
+        .order("id", { ascending: false });
+      if (error) return;
+
+      const buckets = { events: [], news: [], ads: [], ticketers: [] };
+      for (const row of data || []) {
+        if (buckets[row.section]) buckets[row.section].push(row);
+      }
+
+      const paint = (id, rows, emptyText) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = rows.length
+          ? rows.map((r) =>
+              `<article class="item">${r.image_url ? `<img src="${r.image_url}" alt="${r.title}" />` : ""}<strong>${r.title}</strong>${r.subtitle ? `<span class="muted">${r.subtitle}</span>` : ""}${r.url ? `<a class="btn" href="${r.url}" target="_blank" rel="noopener">Abrir</a>` : ""}</article>`
+            ).join("")
+          : `<p class="muted">${emptyText}</p>`;
+      };
+
+      paint("eventsList", buckets.events, "Sin eventos publicados.");
+      paint("newsList", buckets.news, "Sin novedades aún.");
+      paint("adsList", buckets.ads, "Sin piezas publicitarias activas.");
+      paint("ticketersList", buckets.ticketers, "Sin ticketeras cargadas.");
     }
 
     syncSession();
     loadData();
+    loadSections();
   </script>
 </body>
 </html>
